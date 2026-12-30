@@ -108,6 +108,7 @@ def parse(s):
             if opener and i<n and ord(s[i]) in NUM: num=ord(s[i])-0x10D150; i+=1
             #            # k : la paire continue après (CLOSE) ou vient d'avant (OPEN)
             if opener and i<n and s[i]==CONT: k=True; i+=1
+            if o==B(0x1FE) and i<n and s[i] in '\U0001D192\U0001D193': i+=1      # sens de l’éventail : les barres s’écartent ou se resserrent
             i,a,b,p=pos(i)
             if opener:
                 stack.append((o,(st,col)))

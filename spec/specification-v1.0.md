@@ -340,6 +340,17 @@ La petite note toute faite d’Unicode suit la même règle :
 ‹petite note barrée› H+1 ‹ronde› H0
 ```
 
+## Ligatures en éventail
+
+L’éventail remplace la ligature quand la vitesse change dans le groupe. Son sens s’écrit juste après ‹début éventail› : ‹crescendo›, les barres s’écartent, on accélère ; ‹decrescendo›, elles se resserrent, on ralentit. Les notes gardent leur valeur.
+
+```
+‹début éventail› ‹decrescendo›
+‹double› H−2 ‹double› H−1 ‹double› H0 ‹double› H+1 ‹fin éventail›
+```
+
+Sans sens écrit, le nombre de barres à chaque bout est celui des crochets de la première et de la dernière note. L’écart exact entre les barres revient à la police ou au moteur.
+
 ## Autres écritures
 
 ### Brève et longue

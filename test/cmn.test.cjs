@@ -88,5 +88,9 @@ test("a fingering after a small note belongs to it", () => {
 test("small notes keep their fanned beam", () => {
   const [, text] = corpus.find(([n]) => n === "Double appoggiature altérée"), fan = text.replace("\u{1D173}", "\u{10D128}").replace("\u{1D174}", "\u{10D129}");
   assert.notEqual(fan, text); assert.deepEqual(Cmn.lit(fan).err, []);
-  assert.equal(Cmn.sensDe(Cmn.texte(editable(fan))), Cmn.sensDe(clean(fan)));
+  // With or without its direction, crescendo or decrescendo.
+  for (const way of ["", "\u{1D192}", "\u{1D193}"]) {
+    const t = fan.replace("\u{10D128}", "\u{10D128}" + way); assert.deepEqual(Cmn.lit(t).err, []);
+    assert.equal(Cmn.sensDe(Cmn.texte(editable(t))), Cmn.sensDe(clean(t)));
+  }
 });

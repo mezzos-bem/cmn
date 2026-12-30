@@ -1,0 +1,490 @@
+niveau	code	nom	rôle
+1	1D11E	clé de sol	
+1	1D122	clé de fa	
+1	1D121	clé d’ut	
+1	1D11A	portée de 5 lignes	dans le contexte de portée
+1	1D134	mesure C	
+1	1D135	mesure C barré	
+1	2044	barre de chiffrage	entre chiffres : 6⁄8
+1	1D15D	ronde	
+1	1D15E	blanche	
+1	1D15F	noire	
+1	1D160	croche	
+1	1D161	double croche	
+1	1D162	triple croche	
+1	1D163	quadruple croche	
+1	1D16D	point d’augmentation	après la note
+1	1D13B	pause	
+1	1D13C	demi-pause	
+1	1D13D	soupir	
+1	1D13E	demi-soupir	
+1	1D13F	quart de soupir	
+1	1D140	huitième de soupir	
+1	266D	bémol	avant la note
+1	266E	bécarre	avant la note
+1	266F	dièse	avant la note
+1	1D12A	double dièse	avant la note
+1	1D12B	double bémol	avant la note
+1	1D100	barre simple	suivie de 200B
+1	1D101	double barre	suivie de 200B
+1	1D102	barre finale	suivie de la fin de partition
+1	1D106	début de reprise	
+1	1D107	fin de reprise	
+1	200B	fin de mesure	colonne et portée remises à 1 ; coupure de ligne permise
+1	200D	accord	entre deux notes
+1	1D173	début de ligature	
+1	1D174	fin de ligature	
+1	1D175	début de liaison de tenue	
+1	1D176	fin de liaison de tenue	
+1	1D177	début de liaison d’expression	
+1	1D178	fin de liaison d’expression	
+1	10D110	début du contexte de portée	
+1	10D111	fin du contexte de portée	
+1	10D140	fin de partition	nouveau
+1	10D0D0	hauteur -16	ligne du milieu = 0
+1	10D0D1	hauteur -15	ligne du milieu = 0
+1	10D0D2	hauteur -14	ligne du milieu = 0
+1	10D0D3	hauteur -13	ligne du milieu = 0
+1	10D0D4	hauteur -12	ligne du milieu = 0
+1	10D0D5	hauteur -11	ligne du milieu = 0
+1	10D0D6	hauteur -10	ligne du milieu = 0
+1	10D0D7	hauteur -9	ligne du milieu = 0
+1	10D0D8	hauteur -8	ligne du milieu = 0
+1	10D0D9	hauteur -7	ligne du milieu = 0
+1	10D0DA	hauteur -6	ligne du milieu = 0
+1	10D0DB	hauteur -5	ligne du milieu = 0
+1	10D0DC	hauteur -4	ligne du milieu = 0
+1	10D0DD	hauteur -3	ligne du milieu = 0
+1	10D0DE	hauteur -2	ligne du milieu = 0
+1	10D0DF	hauteur -1	ligne du milieu = 0
+1	10D0E0	hauteur 0	ligne du milieu = 0
+1	10D0E1	hauteur +1	ligne du milieu = 0
+1	10D0E2	hauteur +2	ligne du milieu = 0
+1	10D0E3	hauteur +3	ligne du milieu = 0
+1	10D0E4	hauteur +4	ligne du milieu = 0
+1	10D0E5	hauteur +5	ligne du milieu = 0
+1	10D0E6	hauteur +6	ligne du milieu = 0
+1	10D0E7	hauteur +7	ligne du milieu = 0
+1	10D0E8	hauteur +8	ligne du milieu = 0
+1	10D0E9	hauteur +9	ligne du milieu = 0
+1	10D0EA	hauteur +10	ligne du milieu = 0
+1	10D0EB	hauteur +11	ligne du milieu = 0
+1	10D0EC	hauteur +12	ligne du milieu = 0
+1	10D0ED	hauteur +13	ligne du milieu = 0
+1	10D0EE	hauteur +14	ligne du milieu = 0
+1	10D0EF	hauteur +15	ligne du milieu = 0
+1	10D0F0	hauteur +16	ligne du milieu = 0
+2	10D000	colonne début	
+2	10D001	colonne 1	
+2	10D002	colonne 2	
+2	10D003	colonne 3	
+2	10D004	colonne 4	
+2	10D005	colonne 5	
+2	10D006	colonne 6	
+2	10D007	colonne 7	
+2	10D008	colonne 8	
+2	10D009	colonne 9	
+2	10D00A	colonne 10	
+2	10D00B	colonne 11	
+2	10D00C	colonne 12	
+2	10D00D	colonne 13	
+2	10D00E	colonne 14	
+2	10D00F	colonne 15	
+2	10D010	colonne 16	
+2	10D011	colonne 17	
+2	10D012	colonne 18	
+2	10D013	colonne 19	
+2	10D014	colonne 20	
+2	10D015	colonne 21	
+2	10D016	colonne 22	
+2	10D017	colonne 23	
+2	10D018	colonne 24	
+2	10D019	colonne 25	
+2	10D01A	colonne 26	
+2	10D01B	colonne 27	
+2	10D01C	colonne 28	
+2	10D01D	colonne 29	
+2	10D01E	colonne 30	
+2	10D01F	colonne 31	
+2	10D020	colonne 32	
+2	10D021	colonne 33	
+2	10D022	colonne 34	
+2	10D023	colonne 35	
+2	10D024	colonne 36	
+2	10D025	colonne 37	
+2	10D026	colonne 38	
+2	10D027	colonne 39	
+2	10D028	colonne 40	
+2	10D029	colonne 41	
+2	10D02A	colonne 42	
+2	10D02B	colonne 43	
+2	10D02C	colonne 44	
+2	10D02D	colonne 45	
+2	10D02E	colonne 46	
+2	10D02F	colonne 47	
+2	10D030	colonne 48	
+2	10D031	colonne 49	
+2	10D032	colonne 50	
+2	10D033	colonne 51	
+2	10D034	colonne 52	
+2	10D035	colonne 53	
+2	10D036	colonne 54	
+2	10D037	colonne 55	
+2	10D038	colonne 56	
+2	10D039	colonne 57	
+2	10D03A	colonne 58	
+2	10D03B	colonne 59	
+2	10D03C	colonne 60	
+2	10D03D	colonne 61	
+2	10D03E	colonne 62	
+2	10D03F	colonne 63	
+2	10D040	colonne 64	
+2	10D041	colonne 65	
+2	10D042	colonne 66	
+2	10D043	colonne 67	
+2	10D044	colonne 68	
+2	10D045	colonne 69	
+2	10D046	colonne 70	
+2	10D047	colonne 71	
+2	10D048	colonne 72	
+2	10D049	colonne 73	
+2	10D04A	colonne 74	
+2	10D04B	colonne 75	
+2	10D04C	colonne 76	
+2	10D04D	colonne 77	
+2	10D04E	colonne 78	
+2	10D04F	colonne 79	
+2	10D050	colonne 80	
+2	10D051	colonne 81	
+2	10D052	colonne 82	
+2	10D053	colonne 83	
+2	10D054	colonne 84	
+2	10D055	colonne 85	
+2	10D056	colonne 86	
+2	10D057	colonne 87	
+2	10D058	colonne 88	
+2	10D059	colonne 89	
+2	10D05A	colonne 90	
+2	10D05B	colonne 91	
+2	10D05C	colonne 92	
+2	10D05D	colonne 93	
+2	10D05E	colonne 94	
+2	10D05F	colonne 95	
+2	10D060	colonne 96	
+2	10D061	colonne 97	
+2	10D062	colonne 98	
+2	10D063	colonne 99	
+2	10D064	colonne 100	
+2	10D065	colonne 101	
+2	10D066	colonne 102	
+2	10D067	colonne 103	
+2	10D068	colonne 104	
+2	10D069	colonne 105	
+2	10D06A	colonne 106	
+2	10D06B	colonne 107	
+2	10D06C	colonne 108	
+2	10D06D	colonne 109	
+2	10D06E	colonne 110	
+2	10D06F	colonne 111	
+2	10D070	colonne 112	
+2	10D071	colonne 113	
+2	10D072	colonne 114	
+2	10D073	colonne 115	
+2	10D074	colonne 116	
+2	10D075	colonne 117	
+2	10D076	colonne 118	
+2	10D077	colonne 119	
+2	10D078	colonne 120	
+2	10D079	colonne 121	
+2	10D07A	colonne 122	
+2	10D07B	colonne 123	
+2	10D07C	colonne 124	
+2	10D07D	colonne 125	
+2	10D07E	colonne 126	
+2	10D07F	colonne fin	
+2	10D081	portée 1	
+2	10D082	portée 2	
+2	10D083	portée 3	
+2	10D084	portée 4	
+2	10D085	portée 5	
+2	10D086	portée 6	
+2	10D087	portée 7	
+2	10D088	portée 8	
+2	10D089	portée 9	
+2	10D08A	portée 10	
+2	10D08B	portée 11	
+2	10D08C	portée 12	
+2	10D08D	portée 13	
+2	10D08E	portée 14	
+2	10D08F	portée 15	
+2	10D090	portée 16	
+2	10D091	portée 17	
+2	10D092	portée 18	
+2	10D093	portée 19	
+2	10D094	portée 20	
+2	10D095	portée 21	
+2	10D096	portée 22	
+2	10D097	portée 23	
+2	10D098	portée 24	
+2	10D099	portée 25	
+2	10D09A	portée 26	
+2	10D09B	portée 27	
+2	10D09C	portée 28	
+2	10D09D	portée 29	
+2	10D09E	portée 30	
+2	10D09F	portée 31	
+2	10D0A0	portée 32	
+2	10D0A1	portée 33	
+2	10D0A2	portée 34	
+2	10D0A3	portée 35	
+2	10D0A4	portée 36	
+2	10D0A5	portée 37	
+2	10D0A6	portée 38	
+2	10D0A7	portée 39	
+2	10D0A8	portée 40	
+2	10D0A9	portée 41	
+2	10D0AA	portée 42	
+2	10D0AB	portée 43	
+2	10D0AC	portée 44	
+2	10D0AD	portée 45	
+2	10D0AE	portée 46	
+2	10D0AF	portée 47	
+2	10D0B0	portée 48	
+2	10D0B1	portée 49	
+2	10D0B2	portée 50	
+2	10D0B3	portée 51	
+2	10D0B4	portée 52	
+2	10D0B5	portée 53	
+2	10D0B6	portée 54	
+2	10D0B7	portée 55	
+2	10D0B8	portée 56	
+2	10D0B9	portée 57	
+2	10D0BA	portée 58	
+2	10D0BB	portée 59	
+2	10D0BC	portée 60	
+2	10D0BD	portée 61	
+2	10D0BE	portée 62	
+2	10D0BF	portée 63	
+2	10D100	position au-dessus de la portée	
+2	10D101	position au-dessous de la portée	
+2	10D102	position tablature	
+2	10D103	position paroles	
+2	10D104	position accords	
+2	10D108	hampe vers le haut	après la note et ses signes
+2	10D109	hampe vers le bas	après la note et ses signes
+2	200C	remise à 1 sans coupure de ligne	
+2	10D120	début : direction (texte, nuance)	
+2	10D121	fin : direction (texte, nuance)	
+2	10D122	début : appoggiature	
+2	10D123	fin : appoggiature	
+2	10D12A	début : doigté	
+2	10D12B	fin : doigté	
+2	10D126	début : numéro ou nom de mesure	
+2	10D127	fin : numéro ou nom de mesure	
+2	10D112	début : groupe de portées	
+2	10D113	fin : groupe de portées	
+2	10D114	début : paroles	
+2	10D115	fin : paroles	
+2	10D149	barres de mesure communes	dans le groupe de portées
+2	10D142	syllabe suivante	
+2	10D118	début : syllabe imposée	
+2	10D119	fin : syllabe imposée	
+3	10D116	début : accords chiffrés	
+3	10D117	fin : accords chiffrés	
+3	10D11A	début : étendue	
+3	10D11B	fin : étendue	
+3	10D11C	début : n-olet à crochet	
+3	10D11D	fin : n-olet à crochet	
+3	10D11E	début : n-olet sur ligature	
+3	10D11F	fin : n-olet sur ligature	
+3	10D124	début : diagramme d’accord	
+3	10D125	fin : diagramme d’accord	
+3	10D128	début : ligature en éventail	
+3	10D129	fin : ligature en éventail	
+1	10D141	continuation	juste après un début : vient d’avant ; juste avant une fin : continue après
+3	10D143	mélisme	
+3	10D144	tiret de paroles	
+3	10D145	synalèphe	
+3	10D146	accord chiffré suivant	
+3	10D147	afficher le nom de mesure	
+3	10D148	portée invisible	
+3	10D180	crochet carré	
+3	10D181	trait de groupe	
+3	10D182	sillet	
+3	10D183	barré	
+3	10D184	volta 1 fermée	
+3	10D185	volta 2 fermée	
+3	10D186	volta 2 ouverte	
+3	10D187	ligne pleine	
+3	10D188	ligne tiretée	
+3	10D189	ligne pointillée	
+3	10D18A	ligne invisible	
+3	10D18B	début de ligne (crochet)	
+3	10D18C	fin de ligne (crochet)	
+3	10D18D	double reprise	
+3	10D18E	trait de ligature	
+3	10D18F	courbe de tenue	
+3	10D190	courbe de liaison	
+3	10D191	courbe de phrasé	
+2	10D151	numéro 1	facultatif
+1	10D152	numéro 2	liaison ou étendue ouverte en même temps qu’une autre
+2	10D153	numéro 3	liaison ou étendue ouverte en même temps qu’une autre
+2	10D154	numéro 4	liaison ou étendue ouverte en même temps qu’une autre
+2	10D155	numéro 5	liaison ou étendue ouverte en même temps qu’une autre
+2	10D156	numéro 6	liaison ou étendue ouverte en même temps qu’une autre
+2	10D157	numéro 7	liaison ou étendue ouverte en même temps qu’une autre
+2	10D158	numéro 8	liaison ou étendue ouverte en même temps qu’une autre
+2	10D159	numéro 9	liaison ou étendue ouverte en même temps qu’une autre
+2	10D15A	numéro 10	liaison ou étendue ouverte en même temps qu’une autre
+2	10D15B	numéro 11	liaison ou étendue ouverte en même temps qu’une autre
+2	10D15C	numéro 12	liaison ou étendue ouverte en même temps qu’une autre
+2	10D15D	numéro 13	liaison ou étendue ouverte en même temps qu’une autre
+2	10D15E	numéro 14	liaison ou étendue ouverte en même temps qu’une autre
+2	10D15F	numéro 15	liaison ou étendue ouverte en même temps qu’une autre
+1	1D141	seizième de soupir	
+3	1D142	trente-deuxième de soupir	
+3	1D164	quintuple croche	
+2	1D15C	brève	avec une hauteur
+3	1D13A	bâton de pause	
+2	1D129	mesures de silence	le nombre se met dans une direction
+1	1D165	hampe seule	après une tête de note
+1	1D16E	crochet de croche	après une hampe seule
+1	1D16F	crochet de double croche	après une hampe seule
+1	1D170	crochet de triple croche	après une hampe seule
+1	1D171	crochet de quadruple croche	après une hampe seule
+1	1D172	crochet de quintuple croche	après une hampe seule
+3	1D167	trémolo 1 trait	après la note
+3	1D168	trémolo 2 traits	après la note
+3	1D169	trémolo 3 traits	après la note
+2	1D17B	accent	après la note
+2	1D17C	staccato	après la note
+2	1D17D	tenuto	après la note
+2	1D17E	staccatissimo	après la note
+2	1D17F	marcato	après la note
+3	1D180	marcato-staccato	après la note
+3	1D181	accent-staccato	après la note
+3	1D182	louré	après la note
+3	1D1AA	tiré	après la note
+3	1D1AB	poussé	après la note
+3	1D1AC	harmonique	après la note
+3	1D1AD	pizzicato Bartók	après la note
+3	1D143	tête x	avec une hauteur ; hampe et crochet à part
+3	1D144	tête plus	avec une hauteur ; hampe et crochet à part
+3	1D145	tête x cerclée	avec une hauteur ; hampe et crochet à part
+3	1D146	tête carrée blanche	avec une hauteur ; hampe et crochet à part
+3	1D147	tête carrée noire	avec une hauteur ; hampe et crochet à part
+3	1D148	tête triangle haut blanche	avec une hauteur ; hampe et crochet à part
+3	1D149	tête triangle haut noire	avec une hauteur ; hampe et crochet à part
+3	1D14A	tête triangle gauche blanche	avec une hauteur ; hampe et crochet à part
+3	1D14B	tête triangle gauche noire	avec une hauteur ; hampe et crochet à part
+3	1D14C	tête triangle droite blanche	avec une hauteur ; hampe et crochet à part
+3	1D14D	tête triangle droite noire	avec une hauteur ; hampe et crochet à part
+3	1D14E	tête triangle bas blanche	avec une hauteur ; hampe et crochet à part
+3	1D14F	tête triangle bas noire	avec une hauteur ; hampe et crochet à part
+3	1D150	tête triangle haut droite blanche	avec une hauteur ; hampe et crochet à part
+3	1D151	tête triangle haut droite noire	avec une hauteur ; hampe et crochet à part
+3	1D152	tête lune blanche	avec une hauteur ; hampe et crochet à part
+3	1D153	tête lune noire	avec une hauteur ; hampe et crochet à part
+3	1D154	tête triangle rond bas blanche	avec une hauteur ; hampe et crochet à part
+3	1D155	tête triangle rond bas noire	avec une hauteur ; hampe et crochet à part
+3	1D156	tête entre parenthèses	avec une hauteur ; hampe et crochet à part
+3	1D157	tête blanche	avec une hauteur ; hampe et crochet à part
+3	1D158	tête noire	avec une hauteur ; hampe et crochet à part
+3	1D159	tête invisible	avec une hauteur ; hampe et crochet à part
+3	1D15A	grappe blanche	avec une hauteur ; hampe et crochet à part
+3	1D15B	grappe noire	avec une hauteur ; hampe et crochet à part
+2	1D103	barre finale inversée	barre de mesure
+2	1D104	barre tiretée	barre de mesure
+2	1D105	barre courte	barre de mesure
+2	1D10B	segno	dans une direction
+2	1D10C	coda	dans une direction
+2	1D109	dal segno	dans une direction
+2	1D10A	da capo	dans une direction
+3	1D10D	figure répétée 1	
+3	1D10E	figure répétée 2	
+3	1D10F	figure répétée 3	
+2	1D110	point d’orgue	dans une direction
+2	1D111	point d’orgue au-dessous	dans une direction
+2	1D112	respiration	dans une direction
+2	1D113	césure	dans une direction
+1	1D114	accolade	dans le groupe de portées
+1	1D115	crochet	dans le groupe de portées
+3	1D116	portée de 1 ligne	dans le contexte de portée
+3	1D117	portée de 2 lignes	dans le contexte de portée
+3	1D118	portée de 3 lignes	dans le contexte de portée
+3	1D119	portée de 4 lignes	dans le contexte de portée
+3	1D11B	portée de 6 lignes	dans le contexte de portée
+3	1D11C	manche 6 cordes	dans un diagramme d’accord
+3	1D11D	manche 4 cordes	dans un diagramme d’accord
+2	1D11F	clé de sol 8va alta	
+2	1D120	clé de sol 8va bassa	
+2	1D123	clé de fa 8va alta	
+2	1D124	clé de fa 8va bassa	
+2	1D125	clé de percussion 1	
+2	1D126	clé de percussion 2	
+3	1D27E	clé de tablature	caractère récent, rare dans les polices
+3	1D12C	bémol haussé	avant la note
+3	1D12D	bémol baissé	avant la note
+3	1D12E	bécarre haussé	avant la note
+3	1D12F	bécarre baissé	avant la note
+3	1D130	dièse haussé	avant la note
+3	1D131	dièse baissé	avant la note
+3	1D132	dièse de quart de ton	avant la note
+3	1D133	bémol de quart de ton	avant la note
+2	1D136	8va alta	au début d’une étendue
+2	1D137	8va bassa	au début d’une étendue
+2	1D138	15ma alta	au début d’une étendue
+2	1D139	15ma bassa	au début d’une étendue
+3	1D179	début de phrasé	
+3	1D17A	fin de phrasé	
+2	1D183	arpège vers le haut	dans une étendue verticale
+2	1D184	arpège vers le bas	dans une étendue verticale
+2	1D18C	rinforzando	dans une direction
+2	1D18D	subito	dans une direction
+2	1D18E	z	dans une direction
+2	1D18F	piano	dans une direction
+2	1D190	mezzo	dans une direction
+2	1D191	forte	dans une direction
+2	1D192	crescendo	dans une étendue
+2	1D193	decrescendo	dans une étendue
+2	1D194	petite note barrée	avant la note, avec sa hauteur
+2	1D195	petite note non barrée	avant la note, avec sa hauteur
+2	1D196	trille	dans une direction
+2	1D197	gruppetto	dans une direction
+2	1D198	gruppetto renversé	dans une direction
+2	1D199	gruppetto barré	dans une direction
+2	1D19A	gruppetto vertical	dans une direction
+2	1D19D	ondulation	répétée dans l’étendue d’un trille
+2	1D1AE	pédale	dans une direction
+2	1D1AF	fin de pédale	dans une direction
+2	1D1B0	demi-pédale	dans une direction
+3	1D1B1	glissando montant	dans une étendue
+3	1D1B2	glissando descendant	dans une étendue
+3	1D1B6	maxime	avec une hauteur
+3	1D1B7	longue	avec une hauteur
+3	1D1B8	brève ancienne	avec une hauteur
+3	1D1B9	semi-brève blanche	avec une hauteur
+3	1D1BA	semi-brève noire	avec une hauteur
+3	1D1C1	silence de longue parfaite	
+3	1D1C2	silence de longue imparfaite	
+3	1D1C3	silence de brève ancienne	
+3	1D1C4	silence de semi-brève	
+3	1D1D0	clé d’ut grégorienne	
+3	1D1D1	clé de fa grégorienne	
+3	1D1D2	note carrée	avec la hauteur de sa première note
+3	1D1D3	virga	avec la hauteur de sa première note
+3	1D1D4	podatus	avec la hauteur de sa première note
+3	1D1D5	clivis	avec la hauteur de sa première note
+3	1D1D6	scandicus	avec la hauteur de sa première note
+3	1D1D7	climacus	avec la hauteur de sa première note
+3	1D1D8	torculus	avec la hauteur de sa première note
+3	1D1D9	porrectus	avec la hauteur de sa première note
+3	1D1DA	porrectus flexus	avec la hauteur de sa première note
+3	1D1DB	scandicus flexus	avec la hauteur de sa première note
+3	1D1DC	torculus resupinus	avec la hauteur de sa première note
+3	1D1DD	pes subpunctis	avec la hauteur de sa première note
+3	26AA	rond vide	dans un diagramme d’accord
+3	26AB	rond plein	dans un diagramme d’accord
+3	00D7	corde étouffée	dans un diagramme d’accord
+2	2028	saut de ligne	après une fin de mesure : nouveau système
+2	000A	retour à la ligne	entre début et fin de paroles ou d’accords : vaut une espace

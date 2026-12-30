@@ -53,6 +53,17 @@ test("a slur before its notes must reach them", () => {
     assert.ok(Cmn.lit(X(STAFF + s + END)).err.length, s);
 });
 
+test("MusicXML measure numbers: pickup, jump, second half of a split measure", () => {
+  const note = "<note><pitch><step>C</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type></note>";
+  const xml = a => `<score-partwise><part-list><score-part id="P1"><part-name/></score-part></part-list><part id="P1">${a.map((x, i) => `<measure ${x}>${i ? "" : "<attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes>"}${note}</measure>`).join("")}</part></score-partwise>`;
+  const numbers = a => { const r = CmnMusicXML.lire(xml(a)); assert.ok(!r.erreur, r.erreur); assert.deepEqual(Cmn.lit(r.texte).err, []); return r.l.filter(e => e.k === "num").map(e => e.n); };
+  assert.deepEqual(numbers(['number="1"', 'number="2"', 'number="3"']), []);
+  assert.deepEqual(numbers(['number="0" implicit="yes"', 'number="1"', 'number="2"']), ["0"]);
+  assert.deepEqual(numbers(['number="X1" implicit="yes"', 'number="1"']), ["0"]);
+  assert.deepEqual(numbers(['number="5"', 'number="6"', 'number="9"']), ["5", "9"]);
+  assert.deepEqual(numbers(['number="1"', 'number="X1" implicit="yes"', 'number="2"']), ["2"]);
+});
+
 test("errors are reported", () => {
   const staff = "\u{10D110}\u{10D081}\u{1D11A}\u{1D11E}\u{10D111}";
   assert.ok(Cmn.lit(staff + "\u{1D15F}").err.length, "note without a height");

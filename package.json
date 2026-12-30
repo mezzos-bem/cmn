@@ -6,9 +6,17 @@
   "license": "MIT AND OFL-1.1",
   "repository": "github:mezzos-bem/cmn",
   "main": "src/cmn.js",
-  "files": ["src", "fonts", "spec", "examples"],
+  "files": [
+    "src",
+    "fonts",
+    "spec",
+    "examples"
+  ],
   "scripts": {
     "test": "node --test test/cmn.test.cjs",
     "test:render": "node test/render.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
   }
 }

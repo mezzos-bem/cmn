@@ -2,9 +2,9 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { Cmn } = require("../src/cmn.js"), { CmnMusicXML } = require("../src/musicxml.js"), corpus = require("./corpus.cjs");
 
 // Valid for the specification, not read yet by this parser.
-const UNREAD = ["Accord tenu par-dessus la barre", "Double appoggiature altérée", "Petite note liée à la note principale", "Neumes sur quatre lignes"];
+const UNREAD = ["Neumes sur quatre lignes"];
 // Read and drawn, but not yet turned into an editable score.
-const FROZEN = ["Portée supplémentaire affichée plus tard (ossia)", "Tempo, nuance, soufflet", "Petite note barrée toute faite", "nocturne-op9-2.txt"];
+const FROZEN = ["Portée supplémentaire affichée plus tard (ossia)", "Tempo, nuance, soufflet", "nocturne-op9-2.txt"];
 
 const clean = t => t.replace(/\s+$/, "").normalize("NFC");
 const editable = t => Cmn.releve([...Cmn.lit(t).l], clean(t));
@@ -34,6 +34,26 @@ test("the Nocturne has all its notes", () => {
   const { l } = Cmn.lit(corpus.find(([n]) => n === "nocturne-op9-2.txt")[1]);
   assert.equal(l.filter(e => e.k === "barre" && !["debut", "vide"].includes(e.t) && !e.milieu).length, 35);
   assert.equal(l.reduce((n, e) => n + (e.k === "note" ? e.notes.length : 0) + (e.petites?.ns.length || 0), 0), 1251 + 2); // 1251 notes, and two ready-made grace notes (U+1D194)
+});
+
+const X = s => s.trim().split(/\s+/).map(h => String.fromCodePoint(parseInt(h, 16))).join("");
+const STAFF = "10D110 10D081 1D11A 1D11E 10D111 ", END = " 1D102 10D140", N = h => "1D15F " + h + " ";
+const same = (a, b) => {
+  const [x, y] = [a, b].map(s => Cmn.lit(X(s))); assert.deepEqual(x.err, []); assert.deepEqual(y.err, []);
+  assert.equal(Cmn.sensDe(X(a)), Cmn.sensDe(X(b)));
+};
+test("a slur written before its notes equals one written around them", () => {
+  const notes = [N("10D0E0"), N("10D0E1"), N("10D0E2")];
+  same(STAFF + "1D177 1D178 10D003 " + notes.join("") + END, STAFF + "1D177 " + notes.join("") + "1D178" + END);
+  same(STAFF + "1D177 10D002 10D0E1 1D178 10D003 10D0E2 " + notes.join("") + END, STAFF + notes[0] + "1D177 " + notes[1] + notes[2] + "1D178" + END);
+  same(STAFF + "1D177 1D178 10D002 1D177 10D152 10D002 1D178 10D152 10D003 " + notes.join("") + END, STAFF + "1D177 " + notes[0] + "1D177 10D152 " + notes[1] + "1D178 " + notes[2] + "1D178 10D152" + END);
+});
+test("a slur over a bar line can be written before its notes", () => same(
+  STAFF + "1D177 10D001 10D141 1D178 " + N("10D0E0") + "1D100 200B 1D177 10D141 1D178 10D001 " + N("10D0E1") + END,
+  STAFF + "1D177 " + N("10D0E0") + "10D141 1D178 1D100 200B 1D177 10D141 " + N("10D0E1") + "1D178" + END));
+test("a slur before its notes must reach them", () => {
+  for (const s of ["1D177 1D178 10D005 " + N("10D0E0") + N("10D0E1"), "1D177 10D004 1D178 10D005 " + N("10D0E0") + N("10D0E1"), "1D177 1D178 10D001 " + N("10D0E0"), "1D177 10D141 1D178 " + N("10D0E0"), "1D177 1D178 "])
+    assert.ok(Cmn.lit(X(STAFF + s + END)).err.length, s);
 });
 
 test("errors are reported", () => {

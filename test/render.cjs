@@ -42,6 +42,22 @@ const server = http.createServer((q, r) => {
       check("lines apart " + at, L.every((l, i) => !i || l.top > L[i - 1].bottom));
       check("increasing numbers " + at, N.length > 1 && !L[0].number && N.every((n, i) => n <= 34 && (!i || n > N[i - 1])));
     }
+    // Fresh pages, so that the browser's optimiser starts over: Chromium 159 used to misread a few characters while warming up.
+    {
+      const expected = JSON.stringify(require("../src/cmn.js").Cmn.lit(nocturne)); let wrong = 0;
+      for (let k = 0; k < 8; k++) {
+        const q = await browser.newPage(); await q.goto(`http://127.0.0.1:${server.address().port}/`);
+        wrong += await q.evaluate(([text, expected]) => {
+          let n = 0;
+          for (let i = 0; i < 6; i++) {
+            for (let k = 1; k < 30; k++) try { Cmn.lit(text.slice(0, k * 37)); } catch {}
+            try { if (JSON.stringify(Cmn.lit(text)) !== expected) n++; } catch { n++; }
+          }
+          return n;
+        }, [nocturne, expected]); await q.close();
+      }
+      check(`the Nocturne reads the same every time (${wrong} wrong)`, !wrong);
+    }
     const count = async taille => (await layout(nocturne, 1000, { taille })).length;
     check("a smaller size gives fewer lines", await count(.5) < await count(1));
     check("numbers can be turned off", !numbers(await layout(nocturne, 900, { numeros: false })).length);

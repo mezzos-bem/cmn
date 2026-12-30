@@ -45,6 +45,20 @@ const server = http.createServer((q, r) => {
     const count = async taille => (await layout(nocturne, 1000, { taille })).length;
     check("a smaller size gives fewer lines", await count(.5) < await count(1));
     check("numbers can be turned off", !numbers(await layout(nocturne, 900, { numeros: false })).length);
+    // Details of the Nocturne that were once wrong.
+    {
+      const d = await p.evaluate(text => {
+        const box = document.getElementById("score"); box.style.width = "1200px"; Cmn.dessine(box, text);
+        const T = [...box.querySelectorAll("text")], has = t => T.filter(e => e.textContent === t).length, y = t => T.filter(e => e.textContent === t).map(e => +e.getAttribute("y"));
+        const flats = []; for (const g of box.querySelectorAll("svg > g")) { const G = [...g.querySelectorAll('text[font-size="40"]')], at = e => [+e.getAttribute("x"), +e.getAttribute("y")], heads = G.filter(e => /^[\uE0A2-\uE0A4]$/.test(e.textContent)).map(at);
+          for (const e of G.filter(e => /^[\uE260-\uE262]$/.test(e.textContent))) { const [x, y] = at(e); if (heads.some(([u, v]) => Math.abs(v - y) < 3 && u < x + 8 && u + 11 > x)) flats.push(x); } }
+        return { volta: has("2."), tempo: has("a\u00a0tempo"), octave: T.filter(e => e.textContent.includes("\u{1D136}")).length, pedals: new Set(y("\u{1D1AE}").slice(0, 4)).size, trill: has("\uE56C"), flats: flats.length };
+      }, nocturne);
+      check("no phantom volta", d.volta === 0); check("every « a tempo » is drawn", d.tempo === 4);
+      check("8va on each line it covers", d.octave === 3); check("pedal signs aligned", d.pedals === 1);
+      check("short trills", d.trill > 0); check("no accidental printed over a head", d.flats === 0);
+      if (failed) console.log(d);
+    }
     // Slurs of the Nocturne go around noteheads and beams.
     for (const width of [500, 1000]) {
       const crossed = await p.evaluate(([text, width]) => {

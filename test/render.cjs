@@ -48,18 +48,19 @@ const server = http.createServer((q, r) => {
     // Slurs of the Nocturne go around noteheads and beams.
     for (const width of [500, 1000]) {
       const crossed = await p.evaluate(([text, width]) => {
-        const box = document.getElementById("score"); box.style.width = width + "px"; Cmn.dessine(box, text); let n = 0, slurs = 0;
+        const box = document.getElementById("score"); box.style.width = width + "px"; Cmn.dessine(box, text); let n = 0, slurs = 0, beamed = 0;
         for (const g of box.querySelectorAll("svg > g")) {
           const heads = [...g.querySelectorAll('text[font-size="40"]')].filter(e => /^[\uE0A2-\uE0A4]$/.test(e.textContent)).map(e => [+e.getAttribute("x") + 1, +e.getAttribute("x") + 11, +e.getAttribute("y") - 4, +e.getAttribute("y") + 4]);
           const beams = [...g.querySelectorAll('line[stroke-width="5"]')].filter(e => e.getAttribute("y1") === e.getAttribute("y2")).map(e => [+e.getAttribute("x1"), +e.getAttribute("x2"), +e.getAttribute("y1") - 2, +e.getAttribute("y1") + 2]);
+          const slanted = [...g.querySelectorAll("path")].map(e => e.getAttribute("d").match(/^M(\S+) (\S+)L(\S+) (\S+)L\S+ (\S+)L/)).filter(Boolean).map(m => m.slice(1).map(Number)); beamed += slanted.length;
           for (const e of g.querySelectorAll("path")) {
             const m = e.getAttribute("d").match(/^M(\S+) (\S+)Q\S+ (\S+) (\S+) (\S+)Q/); if (!m) continue; slurs++;
             const [x0, a, c, x1, b] = m.slice(1).map(Number); let hit = false;
-            for (let t = .1; t <= .9; t += .02) { const x = x0 + (x1 - x0) * t, y = (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t * t * b; hit ||= [...heads, ...beams].some(r => x > r[0] && x < r[1] && y > r[2] && y < r[3]); }
+            for (let t = .1; t <= .9; t += .02) { const x = x0 + (x1 - x0) * t, y = (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t * t * b; hit ||= [...heads, ...beams].some(r => x > r[0] && x < r[1] && y > r[2] && y < r[3]) || slanted.some(([u, p, v, q, r]) => x > u && x < v && Math.abs(y - (p + (q - p) * (x - u) / (v - u)) - (r - q) / 2) < 2); }
             if (hit) n++;
           }
         }
-        return slurs > 50 ? n : "too few slurs: " + slurs;
+        return slurs > 50 && beamed > 50 ? n : `too few slurs or slanted beams: ${slurs}, ${beamed}`;
       }, [nocturne, width]);
       check(`slurs crossing notes at ${width}: ${crossed}`, crossed === 0);
     }

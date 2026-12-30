@@ -227,8 +227,8 @@ function ecrire(l,{logiciel="cmn"}={}){const avis=new Map(),perd=(x,n=1)=>avis.s
    else if(note){const N={e,m:im,t:z.fin,du:0,p:e.p,v:e.v||0,st:e.p,av:[],nota:[],tech:[],orn:[],art:[],pets:[],lies:{},gr:true};z.pets.push(N);NOTES.push(N);if(S.attendS){for(const f of S.attendS)f(N);S.attendS=[]}(z.seules??=[]).push(N)}
    else if(e.k==="saut")z.t=Math.max(0,z.t+e.s*(e.du??valeur(e)*z.fr));
    else if(e.k==="ouvre"&&e.t==="B"){z.fr=e.ol?ratio(e.ol):1;z.g={ol:e.ol,N:[]}}else if(e.k==="ferme"&&e.t==="B"){z.fr=1;z.g=null}
-   else if(e.k==="ouvre"&&!e.suite){const c=e.t+e.n;if(e.t==="S"){let fait=false;const f=N=>{if(fait)return;fait=true;S.ouv[c]={N,no:prend(),cote:e.cote}};(S.attend??=[]).push(f);(S.attendS??=[]).push(f)}else (S.attend??=[]).push(N=>{S.ouv[c]={N,e}})}
-   else if(e.k==="ferme"&&!e.suite){const c=e.t+e.n,o=S.ouv[c],B=S.der;if(!o||!B)continue;delete S.ouv[c];if(e.t==="S"){if(o.N!==B){o.N.nota.push(b("slur","",{type:"start",number:o.no,placement:cote(o.cote)}));B.nota.unshift(b("slur","",{type:"stop",number:o.no}))}libres.add(o.no)}
+   else if(e.k==="ouvre"&&!e.suite){const c=e.t+e.n;if("SH".includes(e.t)){let fait=false;const f=N=>{if(fait)return;fait=true;S.ouv[c]={N,no:prend(),cote:e.cote}};(S.attend??=[]).push(f);(S.attendS??=[]).push(f)}else (S.attend??=[]).push(N=>{S.ouv[c]={N,e}})}
+   else if(e.k==="ferme"&&!e.suite){const c=e.t+e.n,o=S.ouv[c],B=S.der;if(!o||!B)continue;delete S.ouv[c];if("SH".includes(e.t)){if(o.N!==B){o.N.nota.push(b("slur","",{type:"start",number:o.no,placement:cote(o.cote)}));B.nota.unshift(b("slur","",{type:"stop",number:o.no}))}libres.add(o.no)}
      else if(e.t==="T"){for(const x of o.N.e.notes)if(B.e.notes.some(y=>y.h===x.h)){(o.N.lies[x.h]??={}).start=true;(B.lies[x.h]??={}).stop=true;B.lies[x.h].de=o.N}}else etendue(o,B)}
    else if(e.k==="dir")EV[im].push({dir:e,t:z.t,p:e.p,sur:z.t===z.fin&&z.der&&z.der.e.k==="note"?z.der:null});
    else if(e.k==="ctx")EV[im].push({ctx:e,t:z.t,p:e.p})}

@@ -22,6 +22,29 @@ const server = http.createServer((q, r) => {
       if (error) { failed++; console.log("✗", name, width, error); }
       if (out && width === 900) { fs.mkdirSync(out, { recursive: true }); await p.locator("svg").screenshot({ path: path.join(out, i + 1 + ".png") }); }
     }
+    // Layout of the Nocturne: numbers, justification, zoom.
+    const check = (what, ok) => { if (!ok) { failed++; console.log("✗", what); } };
+    const layout = (text, width, options) => p.evaluate(([text, width, options]) => {
+      const box = document.getElementById("score"); box.style.width = width + "px"; Cmn.dessine(box, text, options);
+      const left = box.getBoundingClientRect().left, lines = [...box.querySelectorAll("svg > g")].map(g => {
+        const staff = [...g.children].filter(e => e.tagName === "line" && e.getAttribute("y1") === e.getAttribute("y2") && e.getAttribute("stroke-width") === "1").map(e => e.getBoundingClientRect());
+        const ink = [...g.children].filter(e => e.tagName !== "text").map(e => e.getBoundingClientRect());
+        return { end: Math.max(...staff.map(r => r.right)) - left, ink: Math.max(...ink.map(r => r.right)) - left, top: Math.min(...staff.map(r => r.top)), bottom: Math.max(...staff.map(r => r.bottom)),
+          number: [...g.querySelectorAll("text")].find(e => e.getAttribute("font-size") === "13" && /^\d+$/.test(e.textContent))?.textContent };
+      });
+      return lines;
+    }, [text, width, options]);
+    const nocturne = corpus.find(([n]) => n === "nocturne-op9-2.txt")[1], numbers = L => L.map(l => l.number).filter(Boolean).map(Number);
+    for (const [width, taille] of [[340, .8], [900, .8], [1400, 1], [1400, .4]]) {
+      const L = await layout(nocturne, width, { taille }), at = `at ${width}, size ${taille}`, N = numbers(L), margin = width - 8 * taille;
+      check("nothing past the edge " + at, L.every(l => l.ink <= width + 1));
+      check("justified lines " + at, L.slice(1, -1).every(l => Math.abs(l.end - margin) < 8));
+      check("lines apart " + at, L.every((l, i) => !i || l.top > L[i - 1].bottom));
+      check("increasing numbers " + at, N.length > 1 && !L[0].number && N.every((n, i) => n <= 34 && (!i || n > N[i - 1])));
+    }
+    const count = async taille => (await layout(nocturne, 1000, { taille })).length;
+    check("a smaller size gives fewer lines", await count(.5) < await count(1));
+    check("numbers can be turned off", !numbers(await layout(nocturne, 900, { numeros: false })).length);
     console.log(corpus.length, "scores,", failed, "failures");
   } finally { await browser.close(); server.close(); }
   process.exitCode = failed ? 1 : 0;

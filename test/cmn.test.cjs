@@ -1,8 +1,6 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const { Cmn } = require("../src/cmn.js"), { CmnMusicXML } = require("../src/musicxml.js"), corpus = require("./corpus.cjs");
 
-// Valid for the specification, not read yet by this parser.
-const UNREAD = ["Neumes sur quatre lignes"];
 // Read and drawn, but not yet turned into an editable score.
 const FROZEN = ["Portée supplémentaire affichée plus tard (ossia)", "Tempo, nuance, soufflet", "nocturne-op9-2.txt"];
 
@@ -11,11 +9,10 @@ const editable = t => Cmn.releve([...Cmn.lit(t).l], clean(t));
 const notes = l => l.filter(e => e.k === "note" && !e.neume && !e.pet).map(e => [e.p, e.v || 0, e.notes[0].f ?? e.d, e.pt || 0, e.notes.map(n => n.h).join()].join(":")).join(" ");
 
 for (const [name, text] of corpus) {
-  const unread = UNREAD.includes(name), frozen = FROZEN.includes(name);
-  test("read: " + name, { todo: unread }, () => {
+  const frozen = FROZEN.includes(name);
+  test("read: " + name, () => {
     for (const form of ["NFC", "NFD"]) assert.deepEqual(Cmn.lit(text.normalize(form)).err, []);
   });
-  if (unread) continue;
   test("text → score → text: " + name, { todo: frozen }, () => {
     const score = editable(text); assert.ok(score, "not editable");
     assert.equal(Cmn.sensDe(Cmn.texte(score)), Cmn.sensDe(clean(text)));

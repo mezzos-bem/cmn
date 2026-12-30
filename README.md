@@ -55,7 +55,7 @@ npm run test:render    # draws every score in Chromium; needs "npm ci" and "npx 
 python3 spec/controleur-v1.0.py examples/*.txt
 ```
 
-Tests marked `TODO` are known gaps: one valid example that the parser does not read yet, and three that it draws but cannot edit.
+Tests marked `TODO` are known gaps: three examples that the parser reads and draws but cannot edit.
 
 ## Licenses
 

@@ -372,7 +372,7 @@ niveau	code	nom	rôle
 3	1D144	tête plus	avec une hauteur ; hampe et crochet à part
 3	1D145	tête x cerclée	avec une hauteur ; hampe et crochet à part
 3	1D146	tête carrée blanche	avec une hauteur ; hampe et crochet à part
-3	1D147	tête carrée noire	avec une hauteur ; hampe et crochet à part
+3	1D147	tête carrée noire, note carrée	avec une hauteur ; hampe et crochet à part ; seule, c’est la note carrée du grégorien
 3	1D148	tête triangle haut blanche	avec une hauteur ; hampe et crochet à part
 3	1D149	tête triangle haut noire	avec une hauteur ; hampe et crochet à part
 3	1D14A	tête triangle gauche blanche	avec une hauteur ; hampe et crochet à part
@@ -471,7 +471,7 @@ niveau	code	nom	rôle
 3	1D1C4	silence de semi-brève	
 3	1D1D0	clé d’ut grégorienne	
 3	1D1D1	clé de fa grégorienne	
-3	1D1D2	note carrée	avec la hauteur de sa première note
+3	1D1D2	si carré (altération)	avant la note
 3	1D1D3	virga	avec la hauteur de sa première note
 3	1D1D4	podatus	avec la hauteur de sa première note
 3	1D1D5	clivis	avec la hauteur de sa première note

@@ -10,5 +10,8 @@
   "scripts": {
     "test": "node --test test/cmn.test.cjs",
     "test:render": "node test/render.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
   }
 }

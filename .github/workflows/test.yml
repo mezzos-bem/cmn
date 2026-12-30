@@ -1,0 +1,28 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest # standard GitHub-hosted runner: free for a public repository
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Specification checker on the examples
+        shell: bash # stops if the checker itself crashes
+        run: |
+          python3 spec/controleur-v1.0.py examples/*.txt | tee checker.txt
+          ! grep -v " : valide," checker.txt
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:render

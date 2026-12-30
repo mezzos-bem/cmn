@@ -61,11 +61,11 @@ Function names and comments in the code are in French.
 
 ```
 npm test               # reading, writing, MusicXML; Node 22 or later
-npm run test:render    # draws every score in Chromium; needs Playwright
+npm run test:render    # draws every score in Chromium; needs "npm ci" and "npx playwright install chromium"
 python3 spec/controleur-v1.0.py examples/*.txt
 ```
 
-Tests marked `TODO` are known gaps: four valid examples that the parser does not read yet, and four that it draws but cannot edit.
+Tests marked `TODO` are known gaps: three examples that the parser reads and draws but cannot edit.
 
 ## Licenses
 

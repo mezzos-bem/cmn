@@ -368,7 +368,7 @@ Un chiffrage suivi d’un autre nombre, case ou second chiffrage, écrit toujour
 
 ### Neumes
 
-Quatre lignes : elles sont à H+3, H+1, H−1 et H−3. Un neume compte pour une colonne et porte la hauteur de sa première note.
+Quatre lignes : elles sont à H+3, H+1, H−1 et H−3. Un neume compte pour une colonne et porte la hauteur de sa première note. ‹carrée› est la tête carrée noire (U+1D147) sans hampe ; U+1D1D2 est le si carré, une altération.
 
 ```
 ‹début paroles› P1 «Kyrie» ‹fin paroles›

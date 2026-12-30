@@ -1,0 +1,14 @@
+{
+  "name": "cmn",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plain-text encoding of Common Music Notation: specification, parser, renderer and MusicXML conversion.",
+  "license": "MIT AND OFL-1.1",
+  "repository": "github:mezzos-bem/cmn",
+  "main": "src/cmn.js",
+  "files": ["src", "fonts", "spec", "examples"],
+  "scripts": {
+    "test": "node --test test/cmn.test.cjs",
+    "test:render": "node test/render.cjs"
+  }
+}

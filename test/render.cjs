@@ -45,6 +45,20 @@ const server = http.createServer((q, r) => {
     const count = async taille => (await layout(nocturne, 1000, { taille })).length;
     check("a smaller size gives fewer lines", await count(.5) < await count(1));
     check("numbers can be turned off", !numbers(await layout(nocturne, 900, { numeros: false })).length);
+    // Text, fingerings and dynamics of the Nocturne never touch each other.
+    for (const width of [500, 1000]) {
+      const hits = await p.evaluate(([text, width]) => {
+        const box = document.getElementById("score"), cx = document.createElement("canvas").getContext("2d"); box.style.width = width + "px"; Cmn.dessine(box, text);
+        return [...box.querySelectorAll("svg > g")].flatMap(g => {
+          const T = [...g.querySelectorAll("text")].filter(e => e.getAttribute("font-family") !== "Musique" || e.getAttribute("font-size") === "30").map(e => {
+            const c = getComputedStyle(e), q = e.getBBox(), y = +e.getAttribute("y"); cx.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+            const m = cx.measureText(e.textContent); return { t: e.textContent, x: q.x, r: q.x + q.width, y: y - m.actualBoundingBoxAscent, b: y + m.actualBoundingBoxDescent };
+          });
+          return T.flatMap((a, i) => T.slice(i + 1).filter(b => a.x < b.r - .5 && a.r > b.x + .5 && a.y < b.b && a.b > b.y).map(b => a.t + " / " + b.t));
+        });
+      }, [nocturne, width]);
+      check(`no overlapping text at ${width}: ${hits.join(", ")}`, !hits.length);
+    }
     console.log(corpus.length, "scores,", failed, "failures");
   } finally { await browser.close(); server.close(); }
   process.exitCode = failed ? 1 : 0;

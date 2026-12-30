@@ -155,13 +155,16 @@ function lire(source,{logiciels=[]}={}){const S=arbre(source.replace(/^\ufeff/,"
   for(const X of P2){const c=X.P.ctx[X.s],q=enVigueur(c.clefs,0),K=enVigueur(c.keys,0);l.push({k:"ctx",decl:true,portee:c.n,cle:q.cle,arm:signes(K.K,q,c.n),p:X.p,v:0,...(q.ch!=null?{ch:q.ch}:{}),...(X.P.n===1&&X.P.nom?{nom:X.P.nom,...(X.P.abr?{abr:X.P.abr}:{})}:{})})}if(OK.length)l[0].grps=OK;if(aNous&&un(S,"defaults")==null&&PARTS[0].M.some(M=>tx(un(M,"print"),"measure-numbering")==="system"))l[0].vn=true}
  // Mesures de silence comptées : seulement si toute la partition se tait.
  const silence=m=>PARTS.every(P=>!P.dirs.some(d=>d.m===m)&&!P.notes.some(n=>n.m===m&&!n.sil)),saute=new Set(),compte={};for(const{m,n}of MULTI)if(n>1&&!compte[m]&&Array.from({length:n},(_,i)=>m+i).every(x=>x<NM&&silence(x)&&!saute.has(x)&&(x===m||!TEMPS.some(T=>T.m===x)&&!BARRES[x-1].rep&&!BARRES[x].debut&&!PARTS.some(P=>[...P.keys,...P.clefs].some(k=>k.m===x))))){compte[m]=n;for(let i=1;i<n;i++)saute.add(m+i)}
- for(let m=0;m<NM;m++){if(saute.has(m))continue;const dedans=[],T=TEMPS.find(x=>x.m===m),B=BARRES[m+(compte[m]||1)-1],V=VOLTAS.find(x=>x.a<=m&&m<=x.b);
+ // Le numéro d'une mesure ne s'écrit que s'il ne va pas de soi : levée numérotée 0, saut dans le compte.
+ let attendu=1;for(let m=0;m<NM;m++){if(saute.has(m))continue;const dedans=[],T=TEMPS.find(x=>x.m===m),B=BARRES[m+(compte[m]||1)-1],V=VOLTAS.find(x=>x.a<=m&&m<=x.b);
   if(T)dedans.push({k:"temps",a:T.a,b:T.b,...(T.signe?{signe:T.signe}:{}),bas:true,par:false,ouvert:false,p:1,v:0});
   if(BARRES[m].debut&&!(m&&BARRES[m-1].rep))dedans.push({k:"barre",t:"debut",p:1,v:0});if(V){const n=V.num.split(/[ ,]+/)[0];if(/^1$/.test(V.num))dedans.unshift({k:"volta",n:1,p:1,v:0});else if(n==="2"&&!/[ ,]/.test(V.num))dedans.unshift({k:"volta",n:V.fermee?3:2,p:1,v:0});else if(m===V.a)perd("fois numérotée "+V.num)}
   if(compte[m]){for(const X of P2)dedans.push({k:"sil",d:1,pt:0,multi:""+compte[m],p:X.p,v:0})}
   else for(const X of P2)dedans.push(...portee(X,m));if(!dedans.some(son))dedans.push({k:"sil",d:1,pt:0,p:1,v:0});
+  {const{number:n,implicit}=PARTS[0].M[m].a,no=/^\d+$/.test(n)?+n:m?null:implicit==="yes"?0:null;if(no!=null&&no!==attendu&&!(m&&implicit==="yes")){dedans.unshift({k:"num",n:""+no});attendu=no}}
   const der=m+(compte[m]||1)>=NM,suiv=BARRES[m+(compte[m]||1)],st=B.style;const t=B.rep?suiv?.debut?"drep":"reprise":der?st==="light-heavy"||!st?"finale":st==="light-light"?"double":"simple":st==="light-light"||st==="light-heavy"?"double":st==="none"?"vide":"simple";
-  l.push(...dedans,{k:"barre",t,p:1,v:0,...(t==="vide"&&PARTS[0].M[m+(compte[m]||1)]?.a.implicit==="yes"?{meme:true}:{}),...(der?{fin:true}:{}),...(SAUTS.has(m)&&!der?{saut:true}:{})})}
+  const meme=t==="vide"&&PARTS[0].M[m+(compte[m]||1)]?.a.implicit==="yes";if(!meme)attendu+=compte[m]||1;
+  l.push(...dedans,{k:"barre",t,p:1,v:0,...(meme?{meme:true}:{}),...(der?{fin:true}:{}),...(SAUTS.has(m)&&!der?{saut:true}:{})})}
  function portee(X,m){const{P,p,s}=X,c=P.ctx[s],V=voixDe(p,m),R2={},R0=[];for(const x of V)R2[x.v]=voix(P,c,x,V.length,m);
   // Clés et armures nouvelles.
   const neufs=[...new Set([...c.clefs,...c.keys].filter(x=>x.m===m&&x.at>0).map(x=>x.t))].sort((a,b)=>a-b);for(const t of neufs){const at=abs(m,t),q=enVigueur(c.clefs,at),q0=enVigueur(c.clefs,at-EPS),K=enVigueur(c.keys,at).K,K0=enVigueur(c.keys,at-EPS).K,meme=(x,y)=>x.length===y.length&&x.every((z,i)=>z.pas===y[i].pas&&z.a===y[i].a),cl=q.cle!==q0.cle||q.ch!==q0.ch,ar=!meme(K,K0);if(!cl&&!ar||c.tab)continue;

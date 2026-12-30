@@ -2,7 +2,7 @@
 
 29 décembre 2026, complétée le 30 décembre 2026
 
-Ces règles complètent la [v0.5 figée](specification-v0.5.md) sans changer un seul de ses codes. Un seul point élargit sa syntaxe : la liaison d’une portée à l’autre. Les choix nouveaux sont réunis dans la dernière section.
+Ces règles complètent la [v0.5 figée](specification-v0.5.md) sans changer un seul de ses codes. Deux points élargissent sa syntaxe : la liaison d’une portée à l’autre et la courbe à plusieurs points. Les choix nouveaux sont réunis dans la dernière section.
 
 ## La règle à retenir d’abord
 
@@ -158,6 +158,24 @@ Cette forme vient de 2020 et sert déjà aux petites notes. Elle élargit la v0.
 ‹début liaison› ‹continuation› P1 ‹fin liaison› P2 C1 H+3
 ‹ronde› H+1 ‹blanche› P2 H+3 ‹blanche› H+2
 ```
+
+### Phrasé et courbes à plusieurs points
+
+‹début phrasé› et ‹fin phrasé› suivent les mêmes règles que la liaison : autour des notes, ou à part d’une portée à l’autre.
+
+Une courbe peut passer par plus de deux points. On l’écrit alors en morceaux, chacun à part avec la place complète de ses deux bouts, joints par ‹ZWJ› (U+200D, le même caractère que ‹accord›) :
+
+```
+‹début phrasé› ‹haut› P1 C1 H−2 ‹fin phrasé› P1 C4 H+5
+‹ZWJ› ‹début phrasé› ‹bas› P1 C4 H+5 ‹fin phrasé› P2 C7 H0
+```
+
+- Les morceaux joints forment une seule courbe lisse. Sans ‹ZWJ›, ce sont deux courbes.
+- Un morceau commence exactement là où le précédent finit : même portée, même colonne, même hauteur, même numéro.
+- Chaque morceau a son côté. Si le côté change, la courbe se retourne au point commun.
+- Les deux extrémités sont des notes. Un point commun peut être ailleurs, à une colonne utilisée dans la mesure.
+- Au-delà d’une barre, le dernier morceau de la mesure porte ‹continuation›, et le premier de la suivante aussi.
+- Cela vaut aussi pour la liaison, pas pour la tenue.
 
 ### Signe sans hauteur
 
@@ -527,6 +545,7 @@ Le contrôleur v1.0 refuse ces cas ; un clavier peut les empêcher.
 | Paire ouverte à la fin de la mesure | ‹continuation› |
 | N-olet à crochet qui ne part pas de la place de sa première note | Écrire la place après ‹début n-olet› |
 | Chiffrage collé au nombre suivant | Écrire la colonne du chiffrage |
+| Courbe jointe ailleurs qu’au bout de la précédente | Répéter exactement le point commun |
 | Éventail contraire à ses crochets | Changer le sens ou les crochets |
 | Liaison entourant des notes de deux portées | L’écrire à part, avec la place de ses deux bouts |
 | Appels numérotés et non numérotés sur une même note | Tout numéroter, ou rien |

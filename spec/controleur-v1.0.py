@@ -48,7 +48,7 @@ def parse(s):
         elif ch=='\u200d' and k and (s[k-1] in '\U0001D174\U0010D11B' or s[k-1]=='\U0010D121'): raise Err('accord interrompu @%d : ses notes se suivent, le reste vient après'%k)
         elif ch=='\U0010D11C' and dd>0: raise Err('n-olet à crochet dans une direction @%d : il s’écrit seul, avec sa position après son début'%k)
         elif ch=='\U0010D11E' and (not k or s[k-1]!='\U0001D173'): raise Err('n-olet ligaturé @%d : il suit ‹début ligature›'%k)
-    st,col,fresh=1,1,True; joined=False; last=None; ended=False; avant=False; liens={}; apart=[]; places=set(); evs=[]
+    st,col,fresh=1,1,True; joined=False; last=None; ended=False; avant=False; liens={}; apart=[]; places=set(); evs=[]; chaine=None   # chaine : (signe, numéro, portée, colonne, hauteur) du bout qu'une courbe jointe reprend
     def bouts():                                  # une liaison d'une portée à l'autre part d'une note et arrive à une note
         for v,p1,c1,suit,p2,c2,k in apart:
             if not v and (p1,c1) not in places or not suit and (p2,c2) not in places: raise Err('liaison sans note à sa place @%d'%k)
@@ -87,6 +87,9 @@ def parse(s):
         if c=='\u2028' and not lib: raise Err('saut de ligne dans une paire autre que paroles ou accords @%d'%i)
         if c==ZWJ:
             i+=1
+            if ev and ev[-1][0]=='CLOSE' and ev[-1][1] in(0x1D177,0x1D179):   # courbes jointes : une seule courbe, par plusieurs points
+                if chaine is None or i>=n or ord(s[i])!=ev[-1][1]: raise Err('courbe jointe @%d : chaque morceau s’écrit à part, avec la place de ses deux bouts'%i)
+                continue
             if ev and ev[-1][:2]==('CLOSE',B(0x2E1)): ev.append(('GAUCHE',))   # doigté + 200D + note : à gauche de cette note, sans former d'accord avec la précédente
             else: joined=True
             continue
@@ -112,7 +115,11 @@ def parse(s):
             if not liens.pop((o,k,st),0): raise Err('fin de liaison n° %d sans début @%d'%(k,i))
             if d:                                  # écrite à part, devant ses notes : elle ne déplace rien, et peut finir sur une autre portée
                 fin=a or st
-                if fin!=st: apart.append((d[2],st,d[4],v,fin,b if b is not None else 1,i))
+                c2=b if b is not None else 1 if a else d[4]; suit=i<n and s[i]==ZWJ and o!=0x1D175
+                if chaine and (d[2] or chaine!=(o,k,st,d[4],d[5])): raise Err('courbe jointe ailleurs qu’au bout de la précédente @%d'%i)
+                if suit and (v or p is None): raise Err('courbe jointe sans place complète @%d'%i)
+                if fin!=st or chaine or suit: apart.append((d[2] or bool(chaine),st,d[4],v or suit,fin,c2,i))
+                chaine=(o,k,fin,c2,p) if suit else None
                 b0=st; st,col=d[7]; ev.append(('CLOSE',o,v,b0,b,p,k,fin)); continue
             if a and a!=st: raise Err('liaison d’une portée à l’autre @%d : elle s’écrit à part, avant ses notes, avec la place de ses deux bouts'%i)
             ev.append(('CLOSE',o,v,st,b,p,k,fin)); continue

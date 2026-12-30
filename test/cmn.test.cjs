@@ -2,7 +2,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { Cmn } = require("../src/cmn.js"), { CmnMusicXML } = require("../src/musicxml.js"), corpus = require("./corpus.cjs");
 
 // Read and drawn, but not yet turned into an editable score.
-const FROZEN = ["Portée supplémentaire affichée plus tard (ossia)", "Tempo, nuance, soufflet", "Trémolo entre deux notes, par têtes invisibles", "Deux barres entre deux groupes de triples croches", "nocturne-op9-2.txt"];
+const FROZEN = ["Portée supplémentaire affichée plus tard (ossia)", "Tempo, nuance, soufflet", "Phrasé à trois points, d’une portée à l’autre", "Phrasé sinueux, par-dessus la barre", "Trémolo entre deux notes, par têtes invisibles", "Deux barres entre deux groupes de triples croches", "nocturne-op9-2.txt"];
 
 const clean = t => t.replace(/\s+$/, "").normalize("NFC");
 const editable = t => Cmn.releve([...Cmn.lit(t).l], clean(t));
@@ -135,4 +135,12 @@ test("a fanned beam cannot contradict its flags", () => {
   const fan = (way, a, b) => errors(STAFF + "10D128 " + way + ` ${a} 10D0E0 ${b} 10D0E1 10D129` + END), [E, S] = ["1D160", "1D161"];
   for (const [way, a, b] of [["1D192", E, S], ["1D193", S, E], ["1D192", S, S], ["1D193", S, S], ["", S, E]]) assert.deepEqual(fan(way, a, b), []);
   for (const [way, a, b] of [["1D192", S, E], ["1D193", E, S]]) assert.equal(fan(way, a, b).length, 1);
+});
+
+test("phrase marks read like slurs, and can be joined into one curve", () => {
+  const N3 = N("10D0E0") + N("10D0E1") + N("10D0E2");
+  same(STAFF + "1D179 1D17A 10D003 " + N3 + END, STAFF + "1D179 " + N3 + "1D17A" + END);
+  const j = (a, b, z = "200D") => STAFF + `1D179 10D108 10D001 10D0E0 1D17A ${a} ${z} 1D179 10D109 ${b} 1D17A 10D003 10D0E2 ` + N3 + END, P = "10D002 10D0E8";
+  const { l, err } = Cmn.lit(X(j(P, P))); assert.deepEqual(err, []); assert.deepEqual(l.filter(e => e.k === "phrase").map(e => [e.pts.length, e.cotes.join()]), [[3, "1,-1"]]);
+  assert.ok(errors(j(P, "10D002 10D0E7")).length); assert.ok(errors(j("10D009 10D0E8", "10D009 10D0E8")).length); assert.ok(errors(STAFF + "1D179 " + N3 + "1D17A 200D" + END).length);
 });

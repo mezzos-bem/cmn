@@ -70,3 +70,17 @@ test("errors are reported", () => {
   assert.ok(Cmn.lit(staff + "\u{1D15F}\u{10D082}\u{10D0E0}").err.length, "undeclared staff");
   assert.ok(CmnMusicXML.lire("<score-partwise").erreur);
 });
+
+test("nested beams: each note knows its groups", () => {
+  const measures = corpus.find(([n]) => n === "nocturne-op9-2.txt")[1].split("\u200b"), head = measures[0] + "\u200b";
+  // Between two groups: as many bars as beams that hold both notes.
+  const groups = i => { const N = Cmn.lit(head + measures[i]).l.filter(e => e.gr).map(e => e.gr);
+    return N.slice(1).map((b, j) => { const a = N[j]; let k = 0; while (k < a.length && a[k] === b[k]) k++; return k === a.length && k === b.length ? "-" : k + 1; }).join(""); };
+  assert.equal(groups(16), "---1---1-1--");
+  assert.equal(groups(24), "-----1-2--");
+});
+
+test("a fingering after a small note belongs to it", () => {
+  const measures = corpus.find(([n]) => n === "nocturne-op9-2.txt")[1].split("\u200b");
+  for (const [i, t] of [[8, "4"], [22, "2"]]) assert.deepEqual(Cmn.lit(measures[0] + "\u200b" + measures[i]).l.filter(e => e.app).map(e => e.t), [t]);
+});

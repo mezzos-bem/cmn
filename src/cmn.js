@@ -181,7 +181,8 @@ function refait(L,recul){const r=[],rang=(e)=>e.p*10+e.v;let i=0,grs=[],dedans=f
 const releve=(L,t)=>{const V=[false,true].map(r=>refait([...L],r)).filter(Boolean),T=V.map(texte);let i=T.findIndex(x=>x.normalize("NFC")===t);if(i<0){const s=sensDe(t);i=T.findIndex(x=>sensDe(x)===s)}return i<0?null:V[i]};
 const sensDe=t=>JSON.stringify(lit(t).l,(k,v)=>["P","col","deb","multi","auto","vu"].includes(k)?undefined:v);
 /* Lecteur et contrôleur, écrits à part : ils ne connaissent que les caractères et leurs règles. */
-function lit(t){const c=[...t.normalize("NFC")],p=i=>c[i]?.codePointAt(0)??-1,err=[],l=[];let i=0;
+// Codes calculés d'avance : c[i]?.codePointAt(0)??-1 est parfois mal compilé par l'optimiseur de Chromium 159 (Maglev).
+function lit(t){const c=[...t.normalize("NFC")],lus=c.map(x=>x.codePointAt(0)),p=i=>i<lus.length?lus[i]:-1,err=[],l=[];let i=0;
  const inv=o=>Object.fromEntries(Object.entries(o).map(([a,b])=>[b,a])),PF={[EVE[0]]:["B",1],[EVE[1]]:["B",0]},A=inv(ALT),S=inv(SIL),K=inv(CLE),B=inv(BAR),N=inv(LIGNES),P={};for(const[k,[a,b]]of Object.entries(PAIRE)){P[a]=[k,1];P[b]=[k,0]}Object.assign(P,PF);
  let sous=0,sg=[],nsg=0,trm=0,vois={},derP=0;const trem=()=>{const q=p(i);if(q>=0x1D167&&q<=0x1D169){trm=q-0x1D166;i++}};let altCol=false,app=null,diag=null,arps=[];const NE=new Set([...NEUMES,...SUITE_NEUME]);let suitesE=[],contE=[],nol=[],nMes=1,contexte=false,por=1,cour=1,maxi=0,nb=0,debutSys=false,pa=[],VERS=[], avant=[],att=[],ouv={},D={},grs=[];
  // Liaisons et tenues écrites en entier devant leurs notes : elles s'ouvrent et se ferment aux colonnes dites. Une hauteur qui répète celle d'une note seule ne dit rien de plus.

@@ -1,8 +1,8 @@
 # Notation musicale : spécification complète v1.0
 
-29 décembre 2026
+29 décembre 2026, complétée le 30 décembre 2026
 
-Ces règles complètent la [v0.5 figée](specification-v0.5.md) sans changer un seul de ses codes ni sa syntaxe. Les choix nouveaux sont réunis dans la dernière section.
+Ces règles complètent la [v0.5 figée](specification-v0.5.md) sans changer un seul de ses codes. Un seul point élargit sa syntaxe : la liaison d’une portée à l’autre. Les choix nouveaux sont réunis dans la dernière section.
 
 ## La règle à retenir d’abord
 
@@ -126,6 +126,47 @@ Le C2 passe par-dessus le chiffrage, déjà écrit en colonne 1. Un silence de l
 ‹demi-pause› P1 H−5 ‹blanche› ‹bas› H−4
 ```
 
+## Hampes, liaisons et places par défaut
+
+### Sens des hampes
+
+Sans indication, la hampe monte si la note est sous la ligne du milieu ; elle descend si la note est sur cette ligne ou au-dessus. Dans un accord, la majorité des notes décide ; à égalité, la hampe monte. ‹haut› et ‹bas› passent avant cette règle, comme en 2020.
+
+### Côté d’une liaison
+
+‹haut› ou ‹bas› après le début impose le côté de la courbe : ‹haut› au-dessus des notes, ‹bas› au-dessous. Ordre exact : début, numéro, continuation, côté, place. Sans côté écrit, le moteur choisit.
+
+```
+‹début liaison› ‹bas› ‹noire› H+1 ‹noire› H+2 ‹fin liaison›
+```
+
+### Liaison d’une portée à l’autre
+
+Sur une seule portée, la liaison entoure ses notes. D’une portée à l’autre, elle s’écrit à part, avec la place complète de ses deux bouts, avant les notes :
+
+```
+‹début liaison› P2 C1 H−2 ‹fin liaison› P1 C2 H+3
+‹soupir› ‹noire› H+3
+‹noire› P2 C1 H−2
+```
+
+Cette forme vient de 2020 et sert déjà aux petites notes. Elle élargit la v0.5, qui gardait toute liaison sur une seule portée. Au-delà d’une barre, un morceau part de la portée où le précédent s’est arrêté :
+
+```
+‹début liaison› P1 C2 H−1 ‹continuation› ‹fin liaison›
+‹blanche› H0 ‹blanche› H−1 ‹ronde› P2 H0 ‹barre› ‹fin de mesure›
+‹début liaison› ‹continuation› P1 ‹fin liaison› P2 C1 H+3
+‹ronde› H+1 ‹blanche› P2 H+3 ‹blanche› H+2
+```
+
+### Signe sans hauteur
+
+Un signe sans hauteur garde la place que son dessin lui donne sur la portée : clé, silence, chiffrage, barre. C’est la hauteur −3 par défaut de 2020. Une note et une altération écrivent toujours leur hauteur.
+
+### Formes décomposées et combinants
+
+Une forme décomposée se lit exactement comme sa forme précomposée. Un combinant n’avance jamais la colonne.
+
 ## Clés, armures, altérations
 
 ### Armure
@@ -171,7 +212,7 @@ Deux notes de même hauteur, fa dièse et fa : une altération va à la premièr
 ‹♯› H−3 ‹blanche› H−3 ‹accord› ‹blanche› H−3
 ```
 
-Si l’altération ouvre une portée ou une voix, c’est elle, premier élément, qui porte le numéro de portée. Sa note le répète.
+Si l’altération ouvre une portée ou une voix, c’est elle, premier élément, qui porte le numéro de portée. Sa note peut le répéter, sans obligation : elle prend la place de son altération.
 
 ## Paroles
 
@@ -207,6 +248,22 @@ Le texte entier s’écrit au début de la partition, une paire par couplet, cha
 ‹noire› H+1 ‹début syllabe› «ri» ‹fin syllabe› ‹barre› ‹fin de mesure›
 ‹blanche› H0 ‹début syllabe› «a» ‹synalèphe› «e» ‹fin syllabe› ‹blanche› H−1 ‹syllabe›
 ```
+
+### Couplets numérotés
+
+Un numéro désigne ce qu’il suit : une liaison, une étendue, un couplet ou une série d’accords chiffrés. Il permet de grouper les couplets voix par voix. Ici, les couplets 1 et 2 sont ceux du soprano, 3 et 4 ceux de l’alto, sur la même portée :
+
+```
+‹début paroles› ‹numéro 1› P1 «Gloire à toi» ‹fin paroles›
+‹début paroles› ‹numéro 2› P1 «Paix sur nous» ‹fin paroles›
+‹début paroles› ‹numéro 3› P1 «Gloire, gloire» ‹fin paroles›
+‹début paroles› ‹numéro 4› P1 «Paix, paix» ‹fin paroles›
+‹noire› ‹haut› H+2 ‹syllabe› ‹numéro 1› ‹syllabe› ‹numéro 2›
+‹noire› ‹bas› P1 H−2 ‹syllabe› ‹numéro 3› ‹syllabe› ‹numéro 4›
+```
+
+- Le numéro suit aussi ‹mélisme›, ‹début syllabe› et ‹accord chiffré›.
+- Sans numéro, l’ordre des appels décide, comme plus haut. Sur une même note, tous les appels sont numérotés, ou aucun.
 
 ## Accords chiffrés et diagrammes
 
@@ -351,6 +408,8 @@ L’éventail remplace la ligature quand la vitesse change dans le groupe. Son s
 
 Sans sens écrit, le nombre de barres à chaque bout est celui des crochets de la première et de la dernière note. L’écart exact entre les barres revient à la police ou au moteur.
 
+Le sens écrit ne peut pas contredire les crochets : ‹crescendo› avec moins de barres à la fin qu’au début, ou ‹decrescendo› avec plus, est une erreur. Le même nombre aux deux bouts est permis.
+
 ## Autres écritures
 
 ### Brève et longue
@@ -365,6 +424,19 @@ Une tête particulière s’écrit seule, suivie de sa hampe puis de son crochet
 ‹début portée› P1 ‹1 ligne› ‹percussion› ‹fin portée›
 ‹tête x› ‹hampe seule› H0 ‹tête x› ‹hampe seule› ‹crochet de croche› H0
 ```
+
+### Tête invisible et trémolo entre deux notes
+
+‹tête invisible› a une colonne, une hauteur et des crochets, mais ni tête ni hampe. Ses crochets donnent le nombre de barres, comme en 2020. Un trémolo de trois barres entre deux blanches :
+
+```
+‹blanche› H−3
+‹début ligature› ‹tête invisible› ‹crochet de triple croche› H0
+‹tête invisible› ‹crochet de triple croche› H+1 ‹fin ligature›
+‹blanche› H+1
+```
+
+Entre deux groupes de triples croches, une tête invisible à deux crochets ne laisse passer que deux barres. Elle ne compte pas dans la durée.
 
 ### Tablature
 
@@ -423,6 +495,20 @@ Pour afficher le numéro en tête de chaque ligne, ‹afficher numéro› se met
 ‹début portée› P1 ‹5 lignes› ‹sol› ‹afficher numéro› ‹fin portée›
 ```
 
+## Limites et sécurité
+
+- Au plus 125 paires ouvertes en même temps, comme dans l’algorithme bidirectionnel d’Unicode. Une ouverture de plus est une erreur.
+- Une paire de paroles jamais refermée s’arrête au premier retour à la ligne : elle n’avale pas la suite du document.
+- La longueur d’un texte n’est pas limitée. Un moteur ne le copie donc jamais dans une zone de taille fixe ; il peut refuser un texte trop long, sans le tronquer en silence.
+
+## Recommandations aux logiciels
+
+Ces points concernent l’échange entre logiciels, pas l’encodage. Un texte reste valide si un logiciel ne les suit pas.
+
+- À la copie d’un extrait, ajouter devant lui le contexte et le premier numéro de mesure, puis la fin.
+- Au collage dans une partition de même contexte, retirer ce préfixe.
+- Au clavier, taper la forme précomposée d’une note.
+
 ## Erreurs à refuser
 
 Le contrôleur v1.0 refuse ces cas ; un clavier peut les empêcher.
@@ -441,12 +527,15 @@ Le contrôleur v1.0 refuse ces cas ; un clavier peut les empêcher.
 | Paire ouverte à la fin de la mesure | ‹continuation› |
 | N-olet à crochet qui ne part pas de la place de sa première note | Écrire la place après ‹début n-olet› |
 | Chiffrage collé au nombre suivant | Écrire la colonne du chiffrage |
+| Éventail contraire à ses crochets | Changer le sens ou les crochets |
+| Liaison entourant des notes de deux portées | L’écrire à part, avec la place de ses deux bouts |
+| Appels numérotés et non numérotés sur une même note | Tout numéroter, ou rien |
 
 **Cas indétectable :** après un silence, `‹soupir› P2 ‹ronde› H0` est valide, mais place le soupir sur la portée 2 et non la ronde.
 
 ## Choix de la v1.0
 
-La v0.5 ne tranchait pas ces points. Aucun ne touche aux codes figés. Les points 1, 2, 3, 6 et 8 et l’objectif du 9 sont validés ; les points 4, 5 et 7 restent à confirmer.
+La v0.5 ne tranchait pas ces points. Aucun ne touche aux codes figés. Tous sont validés.
 
 1. Une clé ou une armure qui change s’écrit deux fois : visible dans la mesure, puis dans le contexte.
 2. Les altérations d’une nouvelle armure partagent une seule colonne.

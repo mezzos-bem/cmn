@@ -2,7 +2,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { Cmn } = require("../src/cmn.js"), { CmnMusicXML } = require("../src/musicxml.js"), corpus = require("./corpus.cjs");
 
 // Read and drawn, but not yet turned into an editable score.
-const FROZEN = ["Portée supplémentaire affichée plus tard (ossia)", "Tempo, nuance, soufflet", "nocturne-op9-2.txt"];
+const FROZEN = ["Portée supplémentaire affichée plus tard (ossia)", "Tempo, nuance, soufflet", "Trémolo entre deux notes, par têtes invisibles", "Deux barres entre deux groupes de triples croches", "nocturne-op9-2.txt"];
 
 const clean = t => t.replace(/\s+$/, "").normalize("NFC");
 const editable = t => Cmn.releve([...Cmn.lit(t).l], clean(t));
@@ -93,4 +93,46 @@ test("small notes keep their fanned beam", () => {
     const t = fan.replace("\u{10D128}", "\u{10D128}" + way); assert.deepEqual(Cmn.lit(t).err, []);
     assert.equal(Cmn.sensDe(Cmn.texte(editable(t))), Cmn.sensDe(clean(t)));
   }
+});
+
+// Rules added on 30 December 2026.
+const PIANO = STAFF + "10D110 10D082 1D11A 1D122 10D111 ", errors = s => Cmn.lit(X(s)).err;
+test("a slur keeps the side written after its start", () => {
+  for (const side of ["10D108", "10D109"]) {
+    const t = X(STAFF + "1D177 " + side + " " + N("10D0E0") + N("10D0E1") + "1D178" + END), l = Cmn.lit(t).l; assert.deepEqual(Cmn.lit(t).err, []);
+    assert.equal(l.find(e => e.k === "ouvre").cote, side === "10D108" ? 1 : -1);
+    assert.equal(Cmn.sensDe(Cmn.texte(editable(t))), Cmn.sensDe(t));
+    assert.equal(CmnMusicXML.lire(CmnMusicXML.ecrire(editable(t)).xml).l.find(e => e.k === "ouvre").cote, side === "10D108" ? 1 : -1);
+  }
+});
+test("a slur from one staff to another needs a note at both ends", () => {
+  const s = (a, b) => PIANO + `1D177 10D082 ${a} 1D178 10D081 ${b} ` + N("10D0E0") + N("10D0E1") + "1D15F 10D082 10D0E0 " + END;
+  assert.deepEqual(errors(s("10D001 10D0E0", "10D002 10D0E1")), []);
+  assert.ok(errors(s("10D001 10D0E0", "10D005 10D0E1")).length); assert.ok(errors(s("10D003 10D0E0", "10D002 10D0E1")).length);
+});
+test("an accidental that opens a staff gives its place to its note", () => {
+  same(PIANO + N("10D0E0") + "266F 10D082 10D0E1 1D15F 10D0E1 " + END, PIANO + N("10D0E0") + "266F 10D082 10D0E1 1D15F 10D082 10D0E1 " + END);
+  same(PIANO + N("10D0E0") + "266F 10D082 10D003 10D0E1 1D15F 10D0E1 " + END, PIANO + N("10D0E0") + "266F 10D082 10D003 10D0E1 1D15F 10D082 10D003 10D0E1 " + END);
+  assert.ok(errors(PIANO + N("10D0E0") + "266F 10D0E1 1D15F 10D082 10D0E1 " + END).length);
+});
+test("numbered verses: any order, but all numbered or none", () => {
+  const V = "10D114 10D152 10D081 0062 10D115 10D114 10D151 10D081 0061 10D115 " + STAFF;
+  const read = s => Cmn.lit(X(V + "1D15F 10D0E0 " + s + END));
+  assert.deepEqual(read("10D142 10D152 10D142 10D151").err, []); assert.deepEqual(read("10D142 10D152 10D142 10D151").l.find(e => e.syl).syl.map(q => q.t), ["a", "b"]);
+  assert.ok(read("10D142 10D142 10D152").err.length); assert.ok(read("10D142 10D151 10D142 10D151").err.length); assert.ok(read("10D142 10D153").err.length);
+});
+test("new lines: allowed in closed lyrics, otherwise they stop the lyrics or the score", () => {
+  const closed = Cmn.lit(X("10D114 0061 000A 0062 10D115 " + STAFF + "1D15F 10D0E0 10D142 1D15F 10D0E1 10D142" + END));
+  assert.deepEqual(closed.err, []); assert.deepEqual(closed.l.filter(e => e.syl).map(e => e.syl[0].t), ["a", "b"]);
+  const open = Cmn.lit(X("10D114 0061 000A 0062 0063")); assert.ok(open.err.length); assert.equal(open.l.map(e => e.c).join("").trim(), "bc");
+  for (const end of ["", "1D100 200B "]) { const r = Cmn.lit(X(STAFF + N("10D0E0") + end) + "\nA text"); assert.deepEqual(r.err, []); assert.equal(r.fin, false); assert.equal(r.l.filter(e => e.k === "txt").map(e => e.c).join(""), "A text"); assert.ok(r.l.find(e => e.k === "barre").fin); }
+});
+test("at most 125 pairs open together", () => {
+  const nest = n => STAFF + "1D173 ".repeat(n) + "1D160 10D0E0 1D160 10D0E1 " + "1D174 ".repeat(n) + END;
+  assert.deepEqual(errors(nest(125)), []); assert.equal(errors(nest(126)).length, 1); assert.equal(errors(nest(20000)).length, 1);
+});
+test("a fanned beam cannot contradict its flags", () => {
+  const fan = (way, a, b) => errors(STAFF + "10D128 " + way + ` ${a} 10D0E0 ${b} 10D0E1 10D129` + END), [E, S] = ["1D160", "1D161"];
+  for (const [way, a, b] of [["1D192", E, S], ["1D193", S, E], ["1D192", S, S], ["1D193", S, S], ["", S, E]]) assert.deepEqual(fan(way, a, b), []);
+  for (const [way, a, b] of [["1D192", S, E], ["1D193", E, S]]) assert.equal(fan(way, a, b).length, 1);
 });

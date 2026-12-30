@@ -29,9 +29,12 @@ PETITE={0x1D194,0x1D195}                                  # petites notes toutes
 NEUME=set(range(0x1D1D3,0x1D1DE))                         # la note carrée est la tête carrée 1D147, sans hampe
 TETE=set(range(0x1D143,0x1D15D))|set(range(0x1D267,0x1D26B))|{0x1D1B6,0x1D1B7,0x1D1B8,0x1D1B9,0x1D1BA}|NEUME
 NOCOL={B(x) for x in(0x2C8,0x2C9,0x2CC,0x2CE,0x2CF)}
+APPELS={B(x) for x in(0x2C8,0x2C9,0x2CE)}                 # syllabe, mélisme, accord chiffré : leur numéro désigne le couplet
 LIEN={0x1D175:0x1D176,0x1D177:0x1D178,0x1D179:0x1D17A}      # liaisons : appariées par numéro, pas par emboîtement
 LFIN={v:k for k,v in LIEN.items()}
 NUM=range(0x10D151,0x10D160)                              # 10D150 + numéro ; sans numéro = 1
+COTE={0x10D108,0x10D109}                                  # ‹haut›, ‹bas› après le début d'une liaison : son côté
+MAXI=125                                                  # paires ouvertes en même temps, comme dans l'algorithme bidirectionnel d'Unicode
 class Err(Exception): pass
 avis=[]
 def parse(s):
@@ -45,7 +48,12 @@ def parse(s):
         elif ch=='\u200d' and k and (s[k-1] in '\U0001D174\U0010D11B' or s[k-1]=='\U0010D121'): raise Err('accord interrompu @%d : ses notes se suivent, le reste vient après'%k)
         elif ch=='\U0010D11C' and dd>0: raise Err('n-olet à crochet dans une direction @%d : il s’écrit seul, avec sa position après son début'%k)
         elif ch=='\U0010D11E' and (not k or s[k-1]!='\U0001D173'): raise Err('n-olet ligaturé @%d : il suit ‹début ligature›'%k)
-    st,col,fresh=1,1,True; joined=False; last=None; ended=False; avant=False; liens={}
+    st,col,fresh=1,1,True; joined=False; last=None; ended=False; avant=False; liens={}; apart=[]; places=set(); evs=[]
+    def bouts():                                  # une liaison d'une portée à l'autre part d'une note et arrive à une note
+        for v,p1,c1,suit,p2,c2,k in apart:
+            if not v and (p1,c1) not in places or not suit and (p2,c2) not in places: raise Err('liaison sans note à sa place @%d'%k)
+            if not v and not suit and c2<c1: raise Err('liaison à l’envers @%d'%k)
+        apart.clear(); places.clear()
     n=len(s)
     def pos(i):
         a=b=p=None; k=0
@@ -72,7 +80,7 @@ def parse(s):
         if c==ZWSP or c==ZWNJ:
             last=None
             if stack or liens: raise Err('paire ouverte à la fin de la mesure @%d'%i)
-            st,col=1,1; i+=1; ev.append(('RESET',c==ZWSP)); continue
+            bouts(); st,col=1,1; i+=1; ev.append(('RESET',c==ZWSP)); continue
         if c=='\u2028' and not stack:           # nouveau système imposé : juste après une fin de mesure
             if not(ev and ev[-1]==('RESET',True)): raise Err('saut de ligne ailleurs qu’après une fin de mesure @%d'%i)
             i+=1; continue
@@ -89,26 +97,35 @@ def parse(s):
             i+=1; k=1; v=False
             if i<n and ord(s[i]) in NUM: k=ord(s[i])-0x10D150; i+=1
             if i<n and s[i]==CONT: v=True; i+=1
-            i,a,b,p=pos(i)
+            if i<n and ord(s[i]) in COTE: i+=1
+            i,a,b,p=pos(i); ici=(st,col)
             if a: st,col=a,1
             if b is not None: col=b
             if (o,k,st) in liens: raise Err('deux liaisons n° %d ouvertes sur la même portée @%d'%(k,i))
-            liens[o,k,st]=1; ev.append(('OPEN',o,v,st,b,p,k)); continue
+            if len(stack)+len(liens)>=MAXI: raise Err('plus de %d paires ouvertes @%d'%(MAXI,i))
+            liens[o,k,st]=1; ev.append(('OPEN',o,v,st,col if not v else b,p,k,ici)); continue
         if o in LFIN or c==CONT and i+1<n and ord(s[i+1]) in LFIN:
             v=c==CONT; i+=v; o=LFIN[ord(s[i])]; i+=1; k=1
             if i<n and ord(s[i]) in NUM: k=ord(s[i])-0x10D150; i+=1
-            i,a,b,p=pos(i)
+            i,a,b,p=pos(i); fin=st
+            d=ev[-1] if ev and ev[-1][0]=='OPEN' and ev[-1][1]==o and ev[-1][6]==k else None
             if not liens.pop((o,k,st),0): raise Err('fin de liaison n° %d sans début @%d'%(k,i))
-            ev.append(('CLOSE',o,v,st,b,p,k)); continue
+            if d:                                  # écrite à part, devant ses notes : elle ne déplace rien, et peut finir sur une autre portée
+                fin=a or st
+                if fin!=st: apart.append((d[2],st,d[4],v,fin,b if b is not None else 1,i))
+                b0=st; st,col=d[7]; ev.append(('CLOSE',o,v,b0,b,p,k,fin)); continue
+            if a and a!=st: raise Err('liaison d’une portée à l’autre @%d : elle s’écrit à part, avant ses notes, avec la place de ses deux bouts'%i)
+            ev.append(('CLOSE',o,v,st,b,p,k,fin)); continue
         if c==CONT:                                # suite : juste avant une fermeture
             if not(stack and i+1<n and ord(s[i+1])==(FLOW.get(stack[-1][0]) or PAIRS.get(stack[-1][0]))): raise Err('continuation mal placée @%d'%i)
             avant=True; i+=1; continue
         if opener or closer:
-            i+=1; k=avant; avant=False; num=1
-            if opener and i<n and ord(s[i]) in NUM: num=ord(s[i])-0x10D150; i+=1
+            i+=1; k=avant; avant=False; num=1; ecrit=0
+            if opener and len(stack)+len(liens)>=MAXI: raise Err('plus de %d paires ouvertes @%d'%(MAXI,i))
+            if opener and i<n and ord(s[i]) in NUM: num=ecrit=ord(s[i])-0x10D150; i+=1
             #            # k : la paire continue après (CLOSE) ou vient d'avant (OPEN)
             if opener and i<n and s[i]==CONT: k=True; i+=1
-            if o==B(0x1FE) and i<n and s[i] in '\U0001D192\U0001D193': i+=1      # sens de l’éventail : les barres s’écartent ou se resserrent
+            if o==B(0x1FE): evs.append((s[i] if i<n else '',[])); i+=i<n and s[i] in '\U0001D192\U0001D193'      # sens de l’éventail : les barres s’écartent ou se resserrent
             i,a,b,p=pos(i)
             if opener:
                 stack.append((o,(st,col)))
@@ -116,8 +133,10 @@ def parse(s):
                     if a: st,col=a,1
                     if b is not None: col=b
             else:
-                stack.pop()
-            ev.append(('OPEN' if opener else 'CLOSE',o,k,a,b,p,num)); continue
+                if stack.pop()[0]==B(0x1FE):
+                    z,D=evs.pop()                 # les barres s'écartent : pas moins nombreuses à l'arrivée ; elles se resserrent : pas plus
+                    if D and (z=='\U0001D192' and D[-1]<D[0] or z=='\U0001D193' and D[-1]>D[0]): raise Err('éventail contraire à ses crochets @%d'%i)
+            ev.append(('OPEN' if opener else 'CLOSE',o,k,a,b,p,num,ecrit)); continue
         if o in PAIRS.values() or o in FLOW.values(): raise Err('fermeture sans ouverture @%d %X'%(i,o))
         if o in COL or o in STAFF or o in PITCH: raise Err('position orpheline @%d'%i)
         # element
@@ -131,7 +150,10 @@ def parse(s):
             if len(q)!=2 or not q[1] or int(q[1])&(int(q[1])-1) or j<n and ord(s[j]) in PITCH: raise Err('chiffrage collé au nombre suivant (%s) : écrire sa colonne @%d'%(s[i:j].replace('\u2044','/'),i))
         while j<n and (0x1D165<=ord(s[j])<=0x1D169 or 0x1D16D<=ord(s[j])<=0x1D172 or U.category(s[j])[0]=='M'): j+=1
         while j<n and ord(s[j]) in (B(0x2DC),B(0x2DD)): j+=1
-        base=s[i:j]; j,a,b,p=pos(j)
+        base=s[i:j]; num=0
+        if evs and (o in HEAD or o in TETE): evs[-1][1].append(max([ord(x)-0x1D16D for x in base if 0x1D16E<=ord(x)<=0x1D172] or [0]))
+        if o in APPELS and not inner and j<n and ord(s[j]) in NUM: num=ord(s[j])-0x10D150; j+=1      # couplet désigné
+        j,a,b,p=pos(j)
         if inner:
             ev.append(('IN',base,a,b,p))
         else:
@@ -142,14 +164,16 @@ def parse(s):
             if note and not (p and p in HAUT): raise Err('note sans hauteur @%d'%i)
             if o in NOCOL and o not in ACC:                 # syllabe, accord chiffré, nom : se placent au dernier élément
                 q=(st,b if b is not None else last[1] if last and last[0]==st and not a else col)
-                ev.append(('EL',base,*q,p)); joined=False; i=j; continue
+                ev.append(('EL',base,*q,p,num)); joined=False; i=j; continue
             ev.append(('NOTE' if note else 'EL',base,st,col,p))
             last=(st,col)
+            if note or o in PETITE: places.add(last)
             if not(o in ACC or o in NOCOL or o in PETITE): 
                 nxt=j<n and s[j]==ZWJ
                 if not nxt: col+=1
             if col>127: raise Err('plus de 126 colonnes @%d'%i)
         joined=False; i=j
+    bouts()
     if not ended: avis.append('fin oubliée : fermée à la fin du texte')
     if (stack or liens) and not any('paire' in a for a in avis): avis.append('%d paire(s) refermée(s) à la fin'%(len(stack)+len(liens)))
     return ev
@@ -177,12 +201,13 @@ def mesures(ev):
 def morceaux(ev):
     """Raccorde les morceaux : même type, même symbole, même numéro, même portée. Aucun ordre à deviner."""
     p=[]; ouv={}; att={}; mes=0; suites=[]; st=1; seuls=0
-    def ferme(k,vient,m,suit):
+    def ferme(k,vient,m,suit,vers=None):              # vers : là où la suite reprendra, si le morceau change de portée
         nonlocal seuls
         c=att.pop(k,None) if vient else None
         if vient and c is None: seuls+=1; c=[]
         c=(c or [])+[m]
         if suit:
+            k=vers or k
             if k in att: raise Err('deux morceaux de même numéro ouverts à la mesure %d'%m)
             att[k]=c
         elif len(c)>1: suites.append((c,k[2]))
@@ -191,7 +216,7 @@ def morceaux(ev):
         elif e[0] in('NOTE','EL'): st=e[2]
         elif e[0]=='IN' and p: p[-1][1]=e[1]
         elif e[0]=='OPEN' and e[1] in LIEN: ouv[e[1],e[6],e[3]]=(e[2],mes)
-        elif e[0]=='CLOSE' and e[1] in LIEN: v,m=ouv.pop((e[1],e[6],e[3])); ferme((e[1],None,e[6],e[3]),v,m,e[2])
+        elif e[0]=='CLOSE' and e[1] in LIEN: v,m=ouv.pop((e[1],e[6],e[3])); ferme((e[1],None,e[6],e[3]),v,m,e[2],(e[1],None,e[6],e[7]))
         elif e[0]=='OPEN': p.append([e[1],None,e[6],e[3] or st,e[2],mes])
         elif e[0]=='CLOSE': o,sym,k,q,v,m=p.pop(); ferme((o,sym,k,q),v,m,e[2])
     return suites,seuls+len(att)
@@ -216,17 +241,23 @@ def alterees(ev):
 def controle(ev):
     """Règles des contextes : systèmes, portées, paroles, accords, étendues. Rend un résumé."""
     por={}; gr=[]; joue=False; pile=[]; vers={}; acs={}; appels=[]; st=1; derniere=None; rang={}; mes=0; chg=[]
+    def appel(genre,n,x):
+        cle=(derniere,genre); r=rang.setdefault(cle,[])
+        if r and bool(n)!=r[0][1]: raise Err('appels numérotés et non numérotés sur la même note (mesure %d)'%mes)
+        k=n or len(r)+1
+        if any(k==q for q,_ in r): raise Err('couplet %d appelé deux fois sur la même note (mesure %d)'%(k,mes))
+        r.append((k,bool(n))); appels.append((mes,st,k if genre=='V' else -k,x))
     for e in ev:
         t=e[0]
-        if t=='RESET': st=1; mes+=1; derniere=None; continue
+        if t=='RESET': st=1; mes+=1; derniere=None; rang.clear(); continue
         if t=='OPEN' and e[1] not in LIEN and e[1] not in FLOW: pile.append([e,[]]); continue
         if t=='IN':
             pile[-1][1].append(e); continue
         if t in('NOTE','EL'):
             o=ord(e[1][0])
             if o in(SYL,MEL):
-                k=rang.get(derniere,0)+1; rang[derniere]=k; appels.append((mes,st,k,None if o==SYL else MEL)); continue
-            if o==ACS: appels.append((mes,st,0,None)); continue
+                appel('A' if o==MEL and st not in vers and st in acs else 'V',e[5],None if o==SYL else MEL); continue
+            if o==ACS: appel('A',e[5],None); continue
             st=e[2]; derniere=(mes,st,e[3],e[4] if t=='NOTE' else e[1])
             if t=='NOTE' or o not in BAR:
                 if por and st not in por: raise Err('portée %d jouée mais jamais déclarée (mesure %d)'%(st,mes))
@@ -257,10 +288,11 @@ def controle(ev):
             sym=chr(reste[-1]) if reste and reste[-1] in SYMG else None
             nom=''.join(map(chr,reste[:-1] if sym else reste))
             gr=[g for g in gr if g[:2]!=(h,b)]+([(h,b,nom,sym,com)] if sy else [])
-        elif o==DV: vers.setdefault(d[3] or 1,[]).append(txt)
-        elif o==DA: acs.setdefault(d[3] or 1,[]).append(txt)
-        elif o==DS:
-            k=rang.get(derniere,0)+1; rang[derniere]=k; appels.append((mes,st,k,txt))
+        elif o in(DV,DA):
+            z=(vers if o==DV else acs).setdefault(d[3] or 1,[]); k=d[7] or len(z)+1
+            if any(k==q for q,_ in z): raise Err('portée %d : deux couplets n° %d'%(d[3] or 1,k))
+            z.append((k,txt))
+        elif o==DS: appel('V',d[7],txt)
         elif o==DN and e[4] is None and not e[2]: raise Err('n-olet à crochet sans colonne d’arrivée (mesure %d)'%mes)
         elif o==DE and not c: raise Err('étendue vide (mesure %d)'%mes)
     st=col=1; prof=0; att=None                    # n-olet à crochet : il part de la place de sa première note
@@ -285,9 +317,10 @@ def chante(vers,appels):
     import re
     out={}; idx={}
     for m,s,k,x in appels:
-        if not k: continue
-        if len(vers.get(s,[]))<k: raise Err('portée %d : pas de vers %d'%(s,k))
-        T=vers[s][k-1]; i=idx.get((s,k),0); L=out.setdefault((s,k),[])
+        if k<0: continue
+        T=dict(vers.get(s,[])).get(k)
+        if T is None: raise Err('portée %d : pas de vers %d'%(s,k))
+        i=idx.get((s,k),0); L=out.setdefault((s,k),[])
         if x==MEL: L.append((m,'','_','')); continue
         while i<len(T) and T[i].isspace(): i+=1
         if x is None:
@@ -302,12 +335,14 @@ def chante(vers,appels):
         L.append((m,T[i:r.start()].strip(),x,'-' if suite else '')); idx[s,k]=j
     return out
 def chiffre(acs,appels):
-    out={}
+    out={}; idx={}
     for m,s,k,x in appels:
-        if k: continue
-        w=' '.join(acs.get(s,[])).split(); L=out.setdefault(s,[])
-        if len(L)>=len(w): raise Err('portée %d : plus d’accord chiffré'%s)
-        L.append((m,w[len(L)]))
+        if k>0: continue
+        w=dict(acs.get(s,[])).get(-k,'').split(); L=out.setdefault(s,[])
+        if x==MEL: continue
+        j=idx.get((s,k),0); idx[s,k]=j+1
+        if j>=len(w): raise Err('portée %d : plus d’accord chiffré'%s)
+        L.append((m,w[j]))
     return out
 if __name__=='__main__':
     for f in sys.argv[1:]:

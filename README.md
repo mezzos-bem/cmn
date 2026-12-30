@@ -4,7 +4,7 @@ Plain-text encoding of Common Music Notation: specification, parser, renderer an
 
 A score is a string of Unicode characters: the existing musical symbols, plus private-use characters (U+10D000–U+10D1FF) that say where each symbol goes. It can be copied, pasted and searched like any other text.
 
-**Status:** version 0.7.2. The codes and the syntax are frozen; the API is not.
+**Status:** version 0.8.0. The codes and the syntax are frozen; the API is not.
 
 ## Contents
 
@@ -65,7 +65,7 @@ npm run test:render    # draws every score in Chromium; needs "npm ci" and "npx 
 python3 spec/controleur-v1.0.py examples/*.txt
 ```
 
-Tests marked `TODO` are known gaps: three examples that the parser reads and draws but cannot edit.
+Tests marked `TODO` are known gaps: five examples that the parser reads and draws but cannot edit.
 
 ## Licenses
 

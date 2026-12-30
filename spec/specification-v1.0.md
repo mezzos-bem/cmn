@@ -342,7 +342,7 @@ La petite note toute faite d’Unicode suit la même règle :
 
 ## Ligatures en éventail
 
-L’éventail remplace la ligature quand la vitesse change dans le groupe. Son sens s’écrit juste après ‹début éventail› : ‹crescendo›, les barres s’écartent, on accélère ; ‹decrescendo›, elles se resserrent, on ralentit. Les notes gardent leur valeur.
+L’éventail remplace la ligature quand la vitesse change dans le groupe. Son sens s’écrit juste après ‹début éventail› : ‹crescendo›, les barres s’écartent, on accélère ; ‹decrescendo›, elles se resserrent, on ralentit. Les notes gardent leur valeur, et chaque bout son nombre de barres : seul l’écart change.
 
 ```
 ‹début éventail› ‹decrescendo›

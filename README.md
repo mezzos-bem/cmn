@@ -4,7 +4,7 @@ Plain-text encoding of Common Music Notation: specification, parser, renderer an
 
 A score is a string of Unicode characters: the existing musical symbols, plus private-use characters (U+10D000–U+10D1FF) that say where each symbol goes. It can be copied, pasted and searched like any other text.
 
-**Status:** version 0.4.0. The codes and the syntax are frozen; the API is not.
+**Status:** version 0.5.0. The codes and the syntax are frozen; the API is not.
 
 ## Contents
 

@@ -348,6 +348,23 @@ Dans un accord, chaque note a le sien. Les doigtés de piano et de main droite (
 ‹début doigté› ‹au-dessus› «m» ‹fin doigté›
 ```
 
+#### Indication toujours en vigueur
+
+Pédale, « pizz. », « con sord. »… Une indication qui dure au-delà de la barre se réécrit au début de chaque mesure où elle est encore en vigueur, avec ‹continuation› juste après ‹début direction› :
+
+```
+‹début direction› ‹continuation› P2 C0 ‹au-dessous› ‹pédale› ‹fin direction›
+```
+
+- Ordre exact : début, continuation, portée, colonne 0, position, texte. Toujours en colonne 0, jamais pour un doigté.
+- Elle signifie « toujours en vigueur » et ne redonne pas l’indication : rien n’est rejoué ni repris.
+- Elle cesse d’être écrite dès que l’indication prend fin : ‹fin de pédale›, nouvelle ‹pédale›, « arco » après « pizz. ». Si cette fin tombe au tout début d’une mesure, cette mesure n’a pas de rappel.
+- Rien ne s’écrit à la fin de la mesure précédente. Un texte sans rappel reste valide : il ne sera simplement pas rappelé.
+- Le contexte ne la contient pas : clé, armure, noms et numéros affichés y restent seuls.
+- Octaviation, soufflet, trille prolongé et liaison ont déjà leurs morceaux par mesure.
+
+*Recommandation aux logiciels :* dessiner le rappel seulement si la mesure commence une ligne. Les parenthèses, comme dans « (Ped.) », sont un choix du logiciel et ne s’écrivent jamais dans le texte. La clé et l’armure n’en prennent jamais.
+
 ### Étendues : ce qui s’étire
 
 L’étendue s’écrit avant les notes qu’elle couvre. Le départ suit ‹début étendue›, l’arrivée suit ‹fin étendue›. Le dernier symbole contenu est celui qui s’étire ; ceux qui le précèdent restent fixes.

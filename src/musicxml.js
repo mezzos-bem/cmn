@@ -230,6 +230,7 @@ function ecrire(l,{logiciel="cmn"}={}){const avis=new Map(),perd=(x,n=1)=>avis.s
    else if(e.k==="ouvre"&&!e.suite){const c=e.t+e.n;if("SH".includes(e.t)){let fait=false;const f=N=>{if(fait)return;fait=true;S.ouv[c]={N,no:prend(),cote:e.cote}};(S.attend??=[]).push(f);(S.attendS??=[]).push(f)}else (S.attend??=[]).push(N=>{S.ouv[c]={N,e}})}
    else if(e.k==="ferme"&&!e.suite){const c=e.t+e.n,o=S.ouv[c],B=S.der;if(!o||!B)continue;delete S.ouv[c];if("SH".includes(e.t)){if(o.N!==B){o.N.nota.push(b("slur","",{type:"start",number:o.no,placement:cote(o.cote)}));B.nota.unshift(b("slur","",{type:"stop",number:o.no}))}libres.add(o.no)}
      else if(e.t==="T"){for(const x of o.N.e.notes)if(B.e.notes.some(y=>y.h===x.h)){(o.N.lies[x.h]??={}).start=true;(B.lies[x.h]??={}).stop=true;B.lies[x.h].de=o.N}}else etendue(o,B)}
+   else if(e.k==="dir"&&e.suite);/* rappel : le format le déduit */
    else if(e.k==="dir")EV[im].push({dir:e,t:z.t,p:e.p,sur:z.t===z.fin&&z.der&&z.der.e.k==="note"?z.der:null});
    else if(e.k==="ctx")EV[im].push({ctx:e,t:z.t,p:e.p})}
   for(const k in tt)if(tt[k].pets.length)EV[im].push({seules:tt[k].pets,t:tt[k].fin,p:Math.floor(k/10),v:k%10});M[im].long=long});

@@ -134,6 +134,8 @@ def parse(s):
             if opener and i<n and s[i]==CONT: k=True; i+=1
             if o==B(0x1FE): evs.append((s[i] if i<n else '',[])); i+=i<n and s[i] in '\U0001D192\U0001D193'      # sens de l’éventail : les barres s’écartent ou se resserrent
             i,a,b,p=pos(i)
+            if opener and k and o in(B(0x2D6),B(0x2E0)):          # indication toujours en vigueur : au début de la mesure, colonne 0
+                if o==B(0x2E0) or b!=0: raise Err('rappel ailleurs qu’en colonne 0 @%d'%i)
             if opener:
                 stack.append((o,(st,col)))
                 if o in FLOW and not inner:
@@ -225,6 +227,7 @@ def morceaux(ev):
         elif e[0]=='OPEN' and e[1] in LIEN: ouv[e[1],e[6],e[3]]=(e[2],mes)
         elif e[0]=='CLOSE' and e[1] in LIEN: v,m=ouv.pop((e[1],e[6],e[3])); ferme((e[1],None,e[6],e[3]),v,m,e[2],(e[1],None,e[6],e[7]))
         elif e[0]=='OPEN': p.append([e[1],None,e[6],e[3] or st,e[2],mes])
+        elif e[0]=='CLOSE' and p[-1][0]==B(0x2D6): p.pop()
         elif e[0]=='CLOSE': o,sym,k,q,v,m=p.pop(); ferme((o,sym,k,q),v,m,e[2])
     return suites,seuls+len(att)
 

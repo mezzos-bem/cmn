@@ -144,3 +144,12 @@ test("phrase marks read like slurs, and can be joined into one curve", () => {
   const { l, err } = Cmn.lit(X(j(P, P))); assert.deepEqual(err, []); assert.deepEqual(l.filter(e => e.k === "phrase").map(e => [e.pts.length, e.cotes.join()]), [[3, "1,-1"]]);
   assert.ok(errors(j(P, "10D002 10D0E7")).length); assert.ok(errors(j("10D009 10D0E8", "10D009 10D0E8")).length); assert.ok(errors(STAFF + "1D179 " + N3 + "1D17A 200D" + END).length);
 });
+
+test("a direction still in force can be recalled at the start of a measure", () => {
+  const D = (text, place = "", bis = "") => `10D120 ${bis} ${place} 10D101 ${text} 10D121 `, two = second => STAFF + N("10D0E0") + D("1D1AE") + "1D100 200B " + second + N("10D0E1") + END;
+  const t = X(two(D("1D1AE", "10D081 10D000", "10D141"))), { l, err } = Cmn.lit(t); assert.deepEqual(err, []);
+  assert.deepEqual(l.filter(e => e.k === "dir").map(e => [e.c, !!e.suite]), [[1, false], [0, true]]);
+  assert.equal(Cmn.sensDe(Cmn.texte(editable(t))), Cmn.sensDe(t));
+  assert.ok(!CmnMusicXML.ecrire(editable(t)).avis.length);
+  assert.ok(errors(two(D("1D1AE", "10D081 10D001", "10D141"))).length); assert.ok(errors(two("10D12A 10D141 10D081 10D000 0031 10D12B ")).length);
+});

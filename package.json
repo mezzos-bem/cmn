@@ -1,6 +1,6 @@
 {
   "name": "cmn",
-  "version": "0.9.1",
+  "version": "0.10.0",
   "private": true,
   "description": "Plain-text encoding of Common Music Notation: specification, parser, renderer and MusicXML conversion.",
   "license": "MIT AND OFL-1.1",
